@@ -532,44 +532,6 @@ def items_list(obj: Obj, prim_ref: str) -> None:
         click.echo(O.item_line(it))
 
 
-@items_group.command("create")
-@click.argument("prim_ref")
-@click.argument("name")
-@click.option("--type", "item_type", required=True, type=click.Choice(["script", "notecard"]))
-@click.option(
-    "--vm",
-    default="lsl2",
-    show_default=True,
-    type=click.Choice(["lsl2", "mono", "luau"]),
-    help="Compile target (scripts only).",
-)
-@click.option("--text", default=None, help="Initial body text (notecards only).")
-@click.pass_obj
-def items_create(obj: Obj, prim_ref: str, name: str, item_type: str, vm: str, text: str | None) -> None:
-    """Create a new script or notecard in a prim.
-
-    The simulator may rename the item if a duplicate name exists; the
-    response shows the actual result.
-    """
-
-    async def run() -> dict:
-        async with _session(obj) as s:
-            objs = await O.fetch_published(s, timeout=obj["timeout"])
-            _, prim = _resolve_prim_or_die(objs, prim_ref)
-            params: dict[str, Any] = {"prim_id": prim["id"], "name": name, "type": item_type}
-            if item_type == "script":
-                params["vm"] = vm
-            if text is not None:
-                params["text"] = text
-            return await s.call("object.item.create", params, timeout=obj["timeout"])
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(O.item_line(p))
-
-
 @cli.command("rm")
 @click.argument("item_ref")
 @click.option("-y", "--yes", is_flag=True, help="Do not ask for confirmation.")
@@ -658,9 +620,17 @@ def get(obj: Obj, item_ref: str, file: str | None) -> None:
 
 
 @cli.command("put")
-@click.argument("file", type=click.Path(exists=True))
+@click.argument("file")
 @click.argument("prim_ref")
 @click.argument("name", required=False)
+@click.option(
+    "--type",
+    "item_type",
+    default=None,
+    type=click.Choice(["script", "notecard"]),
+    help="Item type when creating (default: infer from the file extension; "
+    "a stdin '-' source with --type script/ notecard makes that type).",
+)
 @click.option(
     "--vm",
     default=None,
@@ -677,14 +647,20 @@ def get(obj: Obj, item_ref: str, file: str | None) -> None:
     help="Timeout in seconds for item creation and content save (viewer needs up to ~60 s).",
 )
 @click.pass_obj
-def put(obj: Obj, file: str, prim_ref: str, name: str | None, vm: str | None, running: bool | None,
-        save_timeout: float) -> None:
-    """Upload a file to an object (scp-style).
+def put(obj: Obj, file: str, prim_ref: str, name: str | None, item_type: str | None,
+        vm: str | None, running: bool | None, save_timeout: float) -> None:
+    """Upload a file to an object (scp-style), creating the item if needed.
 
     If NAME names an existing item in the prim, its content is replaced.
     Otherwise a new item is created: '.lsl' files become LSL scripts,
-    '.luau' files Luau scripts, anything else a notecard. '-' reads stdin.
+    '.luau' files Luau scripts, anything else a notecard; --type overrides
+    the inference. '-' reads the content from stdin (empty stdin creates an
+    empty item, e.g. an empty notecard). Inventory names carry no
+    extension; the simulator may rename a created item if a duplicate name
+    exists, and the output shows the actual result.
     """
+    if file != "-" and not os.path.isfile(file):
+        raise click.ClickException(f"no such file: {file}")
 
     src_ext: str | None = None
     if file != "-" and (os.path.basename(file).lower().endswith(".lsl") or os.path.basename(file).lower().endswith(".luau")):
@@ -706,11 +682,14 @@ def put(obj: Obj, file: str, prim_ref: str, name: str | None, vm: str | None, ru
             return "script", "luau"
         return "notecard", None
 
-    # The source file's extension is the strongest signal of content type;
-    # fall back to the (target) name's extension.
-    item_type, default_vm = (
-        infer_kind(base) if src_ext is None else ("script", {"lsl": "lsl2", "luau": "luau"}[src_ext])
-    )
+    # Type precedence: explicit --type, then the source file's extension
+    # (strongest signal of content type), then the (target) name's extension.
+    if item_type:
+        item_type, default_vm = ("script", "lsl2") if item_type == "script" else ("notecard", None)
+    elif src_ext is not None:
+        item_type, default_vm = "script", {"lsl": "lsl2", "luau": "luau"}[src_ext]
+    else:
+        item_type, default_vm = infer_kind(base)
     # Inventory names carry no extension.
     inv_name = base[:-4] if base.lower().endswith((".lsl", ".luau")) else base
 

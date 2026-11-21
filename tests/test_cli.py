@@ -97,6 +97,17 @@ def test_is_sim_rename(candidate, wanted, expected):
     assert _is_sim_rename(candidate, wanted) is expected
 
 
+def test_put_stdin_dash_passes_argument_validation():
+    # F18: '-' used to be rejected by click.Path(exists=True) before any
+    # connection was attempted. Now it must get through to the session
+    # layer (which fails for want of a live viewer, in a different way).
+    result = CliRunner().invoke(
+        cli, ["--url", "ws://127.0.0.1:1", "put", "-", "Obj"], input="hello"
+    )
+    assert "does not exist" not in result.output
+    assert result.exit_code != 0  # no viewer at that URL
+
+
 def test_top_level_help_documents_trace():
     result = CliRunner().invoke(cli, ["--help"])
     assert result.exit_code == 0
