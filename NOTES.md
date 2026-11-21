@@ -537,7 +537,12 @@ were previously dropped silently — now observable). `Direction` is an enum
 to avoid shadowing the stdlib module in implementer bodies. The callback is
 STRICTLY synchronous (typed and enforced — no iscoroutine tolerance, which
 the old on_notification had; if a consumer ever needs async, type the hook
-as Awaitable then, per tapple 2026-11-21). Consumers wanting
+as Awaitable then, per tapple 2026-11-21). Same ruling applied to the
+on_request handler in the same pass: RequestHandler is now strictly sync
+(Callable[[dict | None], Any]) — not cosmetic there, it is safe: handlers
+run inside the read loop, so an async handler awaiting this session's own
+response would deadlock. (The only registered handler in the repo is a sync
+test lambda.) Consumers wanting
 inbound notifications filter `Direction.IN` + parsed + no `"id"` key (the
 exact JSON-RPC notification shape). Outbound frames carry their parsed dict
 for free (session.py holds it before json.dumps). `--trace tail` (human mode)

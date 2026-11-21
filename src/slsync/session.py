@@ -19,13 +19,12 @@ Connection flow:
 
 from __future__ import annotations
 
-import inspect
 import json
 import time
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Awaitable, Callable
+from typing import Any, Callable
 
 import anyio
 import websockets
@@ -80,7 +79,9 @@ class HandshakeInfo:
     features: dict[str, bool]
 
 
-RequestHandler = Callable[[dict | None], Awaitable[Any] | Any]
+RequestHandler = Callable[[dict | None], Any]
+# Strictly synchronous, JSON-serializable result: handlers run inside the
+# read loop, so awaiting (e.g. a response from this session) would deadlock.
 
 
 class Direction(Enum):
@@ -264,7 +265,12 @@ class ViewerSession:
         await self._send_request(None, method, params)
 
     def on_request(self, method: str, handler: RequestHandler) -> None:
-        """Register a handler for requests the viewer may send us."""
+        """Register a handler for requests the viewer may send us.
+
+        Handlers are synchronous and must return a JSON-serializable result:
+        they run inside the read loop, so awaiting anything that needs this
+        session's read loop (i.e. any call's response) would deadlock.
+        """
         self._request_handlers[method] = handler
 
     async def close(self) -> None:
@@ -400,8 +406,6 @@ class ViewerSession:
             return
         try:
             result = handler(params)
-            if inspect.iscoroutine(result):
-                result = await result
         except Exception as e:
             await self._send_error(mid, -32603, f"Internal error: {e}")
             return
