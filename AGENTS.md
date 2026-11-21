@@ -5,6 +5,9 @@ Collaborator: tapple (she/her); learning French — occasional light French
 practice/corrections are welcome. **Announce before every live probe** (she may have
 things turned off in-world) and prefer read-only calls unless asked otherwise.
 
+**Git: do NOT commit unless tapple explicitly asks** — leave changes uncommitted
+in the working tree for her to review and commit (decided 2026-11-21).
+
 Formatting when replying to tapple inside pi: do NOT use markdown blockquotes
 (`>`) — pi renders them with a leading pipe character, which makes paste-ready
 text hard to copy. For paste-ready blocks: use fenced code blocks, and inside
