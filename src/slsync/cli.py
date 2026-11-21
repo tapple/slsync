@@ -387,22 +387,6 @@ def objects_show(obj: Obj, object_ref: str) -> None:
     click.echo(O.render_object(p))
 
 
-def _prim_modify(obj: Obj, prim_ref: str, props: dict) -> None:
-    async def run() -> dict:
-        async with _session(obj) as s:
-            objs = await O.fetch_published(s, timeout=obj["timeout"])
-            _, prim = _resolve_prim_or_die(objs, prim_ref)
-            return await s.call(
-                "object.modify", {"prim_id": prim["id"], **props}, timeout=obj["timeout"]
-            )
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(f"dispatched (confirmation arrives via object.update): {p}")
-
-
 @cli.command("mv")
 @click.argument("src")
 @click.argument("dst")
@@ -480,13 +464,39 @@ def describe(obj: Obj, ref: str, description: str) -> None:
     click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
-@objects_group.command("perms")
-@click.argument("prim_ref")
+@cli.command("setperms")
+@click.argument("ref")
 @click.argument("next_owner", type=int)
 @click.pass_obj
-def objects_perms(obj: Obj, prim_ref: str, next_owner: int) -> None:
-    """Set a prim's next-owner permission mask (integer)."""
-    _prim_modify(obj, prim_ref, {"permissions": {"next_owner": next_owner}})
+def setperms(obj: Obj, ref: str, next_owner: int) -> None:
+    """Set a prim's or item's next-owner permission mask (integer).
+
+    REF = prim or item address; if REF could match both, the item wins.
+    Dispatched, not applied: confirmation arrives via object.update.
+    """
+
+    async def run() -> dict:
+        async with _session(obj) as s:
+            objs = await O.fetch_published(s, timeout=obj["timeout"])
+            kind, prim, item = _resolve_prim_or_item_or_die(objs, ref)
+            if kind == "item":
+                return await s.call(
+                    "object.item.modify",
+                    {"prim_id": prim["id"], "item_id": item["item_id"],
+                     "permissions": {"next_owner": next_owner}},
+                    timeout=obj["timeout"],
+                )
+            return await s.call(
+                "object.modify",
+                {"prim_id": prim["id"], "permissions": {"next_owner": next_owner}},
+                timeout=obj["timeout"],
+            )
+
+    p = _execute(obj, run)
+    if obj["json"]:
+        _emit_json(p)
+        return
+    click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
 # --------------------------------------------------------------------- items
@@ -586,31 +596,6 @@ def rm(obj: Obj, item_ref: str, yes: bool) -> None:
     click.echo(f"deleted {p.get('item_id')}")
 
 
-def _item_modify(obj: Obj, item_ref: str, props: dict) -> None:
-    async def run() -> dict:
-        async with _session(obj) as s:
-            objs = await O.fetch_published(s, timeout=obj["timeout"])
-            _, prim, item = _resolve_item_or_die(objs, item_ref)
-            return await s.call(
-                "object.item.modify",
-                {"prim_id": prim["id"], "item_id": item["item_id"], **props},
-                timeout=obj["timeout"],
-            )
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(f"dispatched (confirmation arrives via object.update): {p}")
-
-
-@items_group.command("perms")
-@click.argument("item_ref")
-@click.argument("next_owner", type=int)
-@click.pass_obj
-def items_perms(obj: Obj, item_ref: str, next_owner: int) -> None:
-    """Set an item's next-owner permission mask (integer)."""
-    _item_modify(obj, item_ref, {"permissions": {"next_owner": next_owner}})
 
 
 # ------------------------------------------------------------- get / put

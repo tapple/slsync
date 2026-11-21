@@ -19,6 +19,7 @@ from slsync.cli import cli
         (["rm", "--help"], 0),
         (["mv", "--help"], 0),
         (["describe", "--help"], 0),
+        (["setperms", "--help"], 0),
         (["objects", "--help"], 0),
         (["items", "--help"], 0),
         (["get", "--help"], 0),
