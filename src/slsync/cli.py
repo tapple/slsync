@@ -920,11 +920,11 @@ def start(obj: Obj, item_ref: str, wait_update: bool) -> None:
     _set_running_cmd(obj, item_ref, True, wait_update)
 
 
-@scripts_group.command("stop")
+@cli.command("stop")
 @click.argument("item_ref")
 @click.option("--wait-update", is_flag=True, help="Wait for the confirming object.update (~15 s).")
 @click.pass_obj
-def scripts_stop(obj: Obj, item_ref: str, wait_update: bool) -> None:
+def stop(obj: Obj, item_ref: str, wait_update: bool) -> None:
     """Stop a script (requires modify permission)."""
     _set_running_cmd(obj, item_ref, False, wait_update)
 
