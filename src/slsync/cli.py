@@ -911,11 +911,11 @@ def _set_running_cmd(obj: Obj, item_ref: str, running: bool, wait_update: bool) 
         click.echo(f"  now: {state}" + ("" if p.get("confirmed") else " (no update observed)"))
 
 
-@scripts_group.command("start")
+@cli.command("start")
 @click.argument("item_ref")
 @click.option("--wait-update", is_flag=True, help="Wait for the confirming object.update (~15 s).")
 @click.pass_obj
-def scripts_start(obj: Obj, item_ref: str, wait_update: bool) -> None:
+def start(obj: Obj, item_ref: str, wait_update: bool) -> None:
     """Start a script (requires modify permission)."""
     _set_running_cmd(obj, item_ref, True, wait_update)
 

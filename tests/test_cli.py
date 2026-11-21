@@ -21,7 +21,7 @@ from slsync.cli import cli
         (["get", "--help"], 0),
         (["put", "--help"], 0),
         (["scripts", "--help"], 0),
-        (["scripts", "start", "--help"], 0),
+        (["start", "--help"], 0),
         (["tail", "--help"], 0),
         (["commands", "list", "--help"], 0),
         (["commands", "run", "--help"], 0),
