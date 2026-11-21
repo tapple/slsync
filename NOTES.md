@@ -525,6 +525,28 @@ Options for concern 1:
   `slsync --trace ... 2>file` instead of tools/probe_create_wire.py; the probe
   is left as-is for now (it scripts the create-race sequence, not just framing).
 
+## Design notes: unified on_frame hook (tapple 2026-11-21)
+
+Replaced `on_notification` + `on_raw_frame` with one hook, per tapple (the two
+hooks duplicated the read path; one hook carrying both views covers all
+consumers): `on_frame(direction: Direction, frame_raw: str,
+frame_parsed: dict | None)` — fired for every wire frame, both directions;
+`frame_parsed` is None only when the frame is not valid JSON (such frames
+were previously dropped silently — now observable). `Direction` is an enum
+(IN/OUT) in session.py; the third param is named `frame_parsed` (not `json`)
+to avoid shadowing the stdlib module in implementer bodies. The callback is
+STRICTLY synchronous (typed and enforced — no iscoroutine tolerance, which
+the old on_notification had; if a consumer ever needs async, type the hook
+as Awaitable then, per tapple 2026-11-21). Consumers wanting
+inbound notifications filter `Direction.IN` + parsed + no `"id"` key (the
+exact JSON-RPC notification shape). Outbound frames carry their parsed dict
+for free (session.py holds it before json.dumps). `--trace tail` (human mode)
+keeps working: tail chains the trace hook into its own on_frame. The internal
+bounded `s.notifications` log (used by explore/scripts polling) is unchanged.
+Supersedes the hook names in the F21 resolved note above (which recorded the
+state at that time). This hook is also the base for the planned raw-frame
+terminal colouring (reuse _use_color/_paint in cli.py; files stay clean).
+
 ## Resolved: morning checklist (after unattended night work, 2026-11-18)
 
 1. ✅ CONFIRMED by tapple: AO scripts intact, no stray notecards seen.

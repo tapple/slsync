@@ -60,14 +60,15 @@ def test_top_level_help_documents_trace():
 
 def test_session_trace_hook_writes_formatted_frames_to_stderr(capsys):
     from slsync.cli import _session
+    from slsync.session import Direction
 
     s = _session({"url": "ws://127.0.0.1:1", "trace": True, "connect_timeout": 1.0})
-    assert s.on_raw_frame is not None
-    s.on_raw_frame("in", '{"a": 1}')
-    s.on_raw_frame("out", '{"b": 2}')
+    assert s.on_frame is not None
+    s.on_frame(Direction.IN, '{"a": 1}', None)
+    s.on_frame(Direction.OUT, '{"b": 2}', None)
     captured = capsys.readouterr()
     assert captured.out == ""  # trace goes to stderr, never stdout
     assert captured.err == '[In] {"a": 1}\n[Out] {"b": 2}\n'
 
     s_off = _session({"url": "ws://127.0.0.1:1", "trace": False, "connect_timeout": 1.0})
-    assert s_off.on_raw_frame is None
+    assert s_off.on_frame is None

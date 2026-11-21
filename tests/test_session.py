@@ -15,6 +15,7 @@ from websockets.asyncio.server import serve
 from slsync.session import (
     CLIENT_FEATURES,
     CLIENT_VERSION,
+    Direction,
     ViewerRPCError,
     ViewerSession,
     format_raw_frame,
@@ -35,6 +36,7 @@ class FakeViewer:
         self.hang: set[str] = set()  # methods to never answer (timeout tests)
         self.notifications_after_ok: list[tuple[str, dict | None]] = []
         self.call_client_after_ok: tuple[str, dict] | None = None
+        self.garbage_frames: list[str] = []  # sent before the handshake request
 
     async def handler(self, ws) -> None:
         fd, path = tempfile.mkstemp(prefix="sl_script_challenge_test_")
@@ -42,6 +44,8 @@ class FakeViewer:
             f.write(self.challenge_uuid)
         self.challenge_file = path
         try:
+            for garbage in self.garbage_frames:
+                await ws.send(garbage)
             await ws.send(
                 json.dumps(
                     {
@@ -209,9 +213,16 @@ async def test_notifications_recorded_and_callback():
             ("runtime.debug", {"object_id": "x" * 36, "message": "hello"}),
         ]
         seen: list[tuple[str, dict | None]] = []
+
+        def on_frame(direction: Direction, frame_raw: str, frame_parsed: dict | None) -> None:
+            # Inbound JSON-RPC notifications only (method present, no id).
+            if direction is not Direction.IN or frame_parsed is None or "id" in frame_parsed:
+                return
+            seen.append((frame_parsed["method"], frame_parsed.get("params")))
+
         s = ViewerSession(url)
-        s.on_notification = lambda m, p: seen.append((m, p))
-        await s.connect()  # handler registered before the read loop starts
+        s.on_frame = on_frame
+        await s.connect()  # hook registered before the read loop starts
         try:
             await anyio.sleep(0.1)  # let the read loop drain post-ok traffic
             methods = [m for _, m, _ in s.notifications]
@@ -220,6 +231,18 @@ async def test_notifications_recorded_and_callback():
         finally:
             await s.close()
         assert ("runtime.debug", {"object_id": "x" * 36, "message": "hello"}) in seen
+
+
+@pytest.mark.anyio
+async def test_unparseable_frame_reaches_hook_with_none_parsed():
+    async with fake_viewer() as (fake, url):
+        fake.garbage_frames = ["not json at all"]
+        seen: list[tuple[Direction, str, dict | None]] = []
+        s = ViewerSession(url)
+        s.on_frame = lambda d, r, p: seen.append((d, r, p))
+        await s.connect()  # garbage must not break the handshake
+        await s.close()
+    assert (Direction.IN, "not json at all", None) in seen
 
 
 @pytest.mark.anyio
@@ -250,23 +273,23 @@ async def test_close_sends_disconnect():
 
 
 def test_format_raw_frame():
-    assert format_raw_frame("in", '{"a": 1}') == '[In] {"a": 1}'
-    assert format_raw_frame("out", '{"b": 2}') == '[Out] {"b": 2}'
+    assert format_raw_frame(Direction.IN, '{"a": 1}') == '[In] {"a": 1}'
+    assert format_raw_frame(Direction.OUT, '{"b": 2}') == '[Out] {"b": 2}'
 
 
 @pytest.mark.anyio
 async def test_raw_frame_hook_captures_all_frames_raw():
-    raw: list[tuple[str, str]] = []
+    raw: list[tuple[Direction, str]] = []
     async with fake_viewer() as (fake, url):
         s = ViewerSession(url)
-        s.on_raw_frame = lambda direction, text: raw.append((direction, text))
+        s.on_frame = lambda d, r, _p: raw.append((d, r))
         await s.connect()
         ping = await s.call("system.ping", {"timestamp": 7})
         await s.close()
         assert ping["pong"] == "pong"
 
-    ins = [json.loads(t) for d, t in raw if d == "in"]
-    outs = [json.loads(t) for d, t in raw if d == "out"]
+    ins = [json.loads(t) for d, t in raw if d is Direction.IN]
+    outs = [json.loads(t) for d, t in raw if d is Direction.OUT]
     assert ins, "expected inbound frames"
     assert outs, "expected outbound frames"
 
@@ -294,4 +317,4 @@ async def test_raw_frame_hook_captures_all_frames_raw():
             },
         }
     )
-    assert expected_response in [t for d, t in raw if d == "out"]
+    assert expected_response in [t for d, t in raw if d is Direction.OUT]

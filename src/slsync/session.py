@@ -23,6 +23,7 @@ import inspect
 import json
 import time
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
@@ -80,19 +81,29 @@ class HandshakeInfo:
 
 
 RequestHandler = Callable[[dict | None], Awaitable[Any] | Any]
-NotificationCallback = Callable[[str, dict | None], None]
-RawFrameCallback = Callable[[str, str], None]  # (direction "in"|"out", raw text)
 
 
-def format_raw_frame(direction: str, text: str) -> str:
+class Direction(Enum):
+    """Direction of a wire frame relative to slsync."""
+
+    IN = "in"  # viewer -> us
+    OUT = "out"  # us -> viewer
+
+
+FrameCallback = Callable[[Direction, str, dict | None], None]
+# (direction, frame_raw, frame_parsed) — frame_parsed is None if the frame
+# is not valid JSON.
+
+
+def format_raw_frame(direction: Direction, frame_raw: str) -> str:
     """One line per wire frame: ``[In] <raw>`` / ``[Out] <raw>``.
 
     Shared by the ``--trace`` global option (stderr, any command) and
     ``slsync tail --raw`` (stdout). The frame text is kept raw — it is valid
     JSON on the wire; do not re-serialize.
     """
-    marker = "[In]" if direction == "in" else "[Out]"
-    return f"{marker} {text}"
+    marker = "[In]" if direction is Direction.IN else "[Out]"
+    return f"{marker} {frame_raw}"
 
 
 @dataclass
@@ -140,11 +151,12 @@ class ViewerSession:
 
         # Bounded log of notifications received (newest last).
         self.notifications: list[tuple[float, str, dict | None]] = []
-        self.on_notification: NotificationCallback | None = None
-        # Optional hook for every wire frame, before parsing ("in") or
-        # after serialising ("out"). Used by the ``--trace`` global option
-        # (any command) and by `slsync tail --raw`.
-        self.on_raw_frame: RawFrameCallback | None = None
+        # Optional hook for every wire frame, both directions:
+        # (direction, frame_raw, frame_parsed) — frame_parsed is None if the
+        # frame is not valid JSON. Synchronous callback; fired inbound before
+        # dispatch, outbound before send. Used by the ``--trace`` global
+        # option (any command) and by `slsync tail --raw`.
+        self.on_frame: FrameCallback | None = None
 
     # ------------------------------------------------------------- lifecycle
 
@@ -292,51 +304,54 @@ class ViewerSession:
             msg["params"] = params
         if mid is not None:
             msg["id"] = mid
-        await self._send_text(json.dumps(msg))
+        await self._send_text(msg)
 
     async def _send_result(self, mid: int | None, result: Any) -> None:
         if self._ws is None or mid is None:
             return
-        await self._send_text(
-            json.dumps({"jsonrpc": "2.0", "id": mid, "result": result})
-        )
+        await self._send_text({"jsonrpc": "2.0", "id": mid, "result": result})
 
     async def _send_error(self, mid: int | None, code: int, message: str) -> None:
         if self._ws is None or mid is None:
             return
         await self._send_text(
-            json.dumps(
-                {
-                    "jsonrpc": "2.0",
-                    "id": mid,
-                    "error": {"code": code, "message": message},
-                }
-            )
+            {
+                "jsonrpc": "2.0",
+                "id": mid,
+                "error": {"code": code, "message": message},
+            }
         )
 
-    async def _send_text(self, text: str) -> None:
-        """Send one wire frame, notifying the raw-frame hook first."""
-        if self.on_raw_frame is not None:
-            try:
-                self.on_raw_frame("out", text)
-            except Exception:
-                pass
-        await self._ws.send(text)
+    async def _send_text(self, msg: dict) -> None:
+        """Send one wire frame, notifying the frame hook first."""
+        assert self._ws is not None
+        frame_raw = json.dumps(msg)
+        await self._notify_frame(Direction.OUT, frame_raw, msg)
+        await self._ws.send(frame_raw)
+
+    async def _notify_frame(
+        self, direction: Direction, frame_raw: str, frame_parsed: dict | None
+    ) -> None:
+        """Fire the (synchronous) on_frame hook, swallowing callback errors
+        (the hook is a debug aid; a bad callback must never break the session)."""
+        if self.on_frame is None:
+            return
+        try:
+            self.on_frame(direction, frame_raw, frame_parsed)
+        except Exception:
+            pass
 
     async def _read_loop(self) -> None:
         assert self._ws is not None
         try:
             async for raw in self._ws:
-                if self.on_raw_frame is not None:
-                    try:
-                        self.on_raw_frame("in", raw)
-                    except Exception:
-                        pass
                 try:
                     msg = json.loads(raw)
                 except json.JSONDecodeError:
-                    continue
-                await self._dispatch(msg)
+                    msg = None
+                await self._notify_frame(Direction.IN, raw, msg)
+                if msg is not None:
+                    await self._dispatch(msg)
         except websockets.ConnectionClosed:
             pass
         finally:
@@ -399,10 +414,3 @@ class ViewerSession:
         self.notifications.append((time.time(), method, params))
         if len(self.notifications) > 500:
             del self.notifications[:250]
-        if self.on_notification is not None:
-            try:
-                cb = self.on_notification(method, params)
-                if inspect.iscoroutine(cb):
-                    await cb
-            except Exception:
-                pass

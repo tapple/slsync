@@ -29,7 +29,7 @@ undocumented `system.getStats`.
 src/slsync/
   __init__.py
   session.py    # ViewerSession: connect/handshake/call/notify, anyio+websockets;
-                # on_notification + on_raw_frame hooks (raw = every wire frame);
+                # on_frame hook (every wire frame: Direction, raw, parsed-or-None);
                 # format_raw_frame (shared [In]/[Out] line format)
   cli.py        # click entrypoint (slsync ...); all commands incl. tail
   objects.py    # object tree helpers (find prim/item in published trees)
@@ -50,9 +50,9 @@ Design rules:
 - Output: human-readable tables/text by default; `--json` for raw JSON everywhere.
 - `--trace` (global): dump every raw WebSocket frame of the invocation to
   stderr, one `[In] <raw JSON>` / `[Out] <raw JSON>` line per frame (handshake,
-  calls, responses, notifications). Wired via `ViewerSession.on_raw_frame` in
-  `cli._session`, so every command gets it; `tail --raw` uses the same
-  `format_raw_frame` but on stdout. Frames are wire-identical (never
+  calls, responses, notifications). Wired via the `ViewerSession.on_frame`
+  hook in `cli._session`, so every command gets it; `tail --raw` uses the
+  same `format_raw_frame` but on stdout. Frames are wire-identical (never
   re-serialized), so captures are greppable.
 - Viewer is "dispatched, not applied" for many mutating calls (see gotchas) —
   a `--wait-update` flag waits for the confirming `object.update`.

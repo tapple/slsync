@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import anyio
 from anyio import sleep
 from slsync import objects as O
-from slsync.session import ViewerRPCError, ViewerSession
+from slsync.session import Direction, ViewerRPCError, ViewerSession
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "ws://127.0.0.1:9021"
 LOG = f"/tmp/wire-capture-{int(time.time())}.log"
@@ -42,10 +42,11 @@ LOG = f"/tmp/wire-capture-{int(time.time())}.log"
 frames: list[tuple[float, str, str]] = []
 
 
-def log_frame(direction: str, text: str) -> None:
-    frames.append((time.time(), direction, text))
+def log_frame(direction: Direction, frame_raw: str, _frame_parsed: dict | None) -> None:
+    d = direction.value
+    frames.append((time.time(), d, frame_raw))
     with open(LOG, "a") as f:
-        f.write(f"[{time.strftime('%H:%M:%S')}.{int(time.time() % 1 * 1000):03d} {direction}] {text}\n")
+        f.write(f"[{time.strftime('%H:%M:%S')}.{int(time.time() % 1 * 1000):03d} {d}] {frame_raw}\n")
 
 
 GOOD_LSL = 'default {\n    state_entry() {\n        llOwnerSay("ok");\n    }\n}\n'
@@ -54,7 +55,7 @@ BAD_LSL = 'default {\n    state_entry() {\n        llOwnerSay("hi");\n'  # missi
 
 async def main() -> None:
     s = ViewerSession(URL, timeout=15.0)
-    s.on_raw_frame = log_frame
+    s.on_frame = log_frame
     await s.connect()
     try:
         objs = await O.fetch_published(s, timeout=60.0)

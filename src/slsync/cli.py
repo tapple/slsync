@@ -16,6 +16,7 @@ from . import objects as O
 from .session import (
     CLIENT_VERSION,
     DEFAULT_URL,
+    Direction,
     ViewerError,
     ViewerRPCError,
     ViewerSession,
@@ -42,8 +43,8 @@ def _execute(obj: Obj, run: Callable[[], Any]) -> Any:
 def _session(obj: Obj) -> ViewerSession:
     s = ViewerSession(obj["url"], timeout=obj["connect_timeout"])
     if obj["trace"]:
-        s.on_raw_frame = lambda direction, text: click.echo(
-            format_raw_frame(direction, text), err=True
+        s.on_frame = lambda direction, frame_raw, _frame_parsed: click.echo(
+            format_raw_frame(direction, frame_raw), err=True
         )
     return s
 
@@ -1099,12 +1100,25 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
         s = _session(obj)
 
         if raw:
-            s.on_raw_frame = lambda direction, text: click.echo(
-                format_raw_frame(direction, text)
+            # Overlays any --trace hook: with --raw, the frames go to stdout.
+            s.on_frame = lambda direction, frame_raw, _frame_parsed: click.echo(
+                format_raw_frame(direction, frame_raw)
             )
             return s
 
-        def on_notification(method: str, params: dict | None) -> None:
+        trace_hook = s.on_frame  # --trace, if given: keep it firing (stderr)
+
+        def on_frame(direction: Direction, frame_raw: str, frame_parsed: dict | None) -> None:
+            if trace_hook is not None:
+                trace_hook(direction, frame_raw, frame_parsed)
+            # Only inbound JSON-RPC notifications (method present, no id);
+            # responses and viewer->client requests carry an id.
+            if direction is not Direction.IN or frame_parsed is None or "id" in frame_parsed:
+                return
+            method = frame_parsed.get("method")
+            if not isinstance(method, str):
+                return
+            params = frame_parsed.get("params")
             kind = None
             if method == "runtime.debug" and "debug" in kind_set:
                 kind = "debug"
@@ -1133,7 +1147,7 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
             else:
                 click.echo(_fmt_tail_line(method, params, color=_use_color()))
 
-        s.on_notification = on_notification
+        s.on_frame = on_frame
         return s
 
     obj_id_filter: list[str | None] = [None]
