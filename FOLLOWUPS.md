@@ -147,45 +147,6 @@ DOC UPDATES ON COMPLETION: TASKS.md Phase 2 `items delete` line (and
 `items list` line if it changes), objects.py address-forms docstring,
 --help text (quote-your-pattern warning).
 
-### F21. Top-level `--trace` option: dump raw sent/received frames to stderr (tapple 2026-11-21)
-A global option (alongside --json/--timeout) that dumps every raw WebSocket
-frame — sent AND received: handshake, calls, responses, notifications — to
-STDERR. Plumb already exists: session.py's on_raw_frame hook (notified
-"out" before send, "in" before parse); `tail --raw` is the only current
-consumer. Work: the global flag + wiring the hook into _execute for ALL
-commands, and extracting the format into a shared formatter.
-Format (DECIDED, tapple 2026-11-21): IDENTICAL to `tail --raw`, via the
-shared formatter — one line per frame: `[In] <raw frame text>` / `[Out]
-<raw frame text>`. Markers [In]/[Out] — tapple: less ambiguous than arrows.
-This normalizes tail --raw's current lowercase [in]/[out] to [In]/[Out]
-(user-visible change, mention in the same commit). Keep the frame RAW (it
-is valid JSON on the wire; do not re-serialize) so captures are greppable.
-No extra fields (no timestamp) — extend both consumers together if one is
-ever wanted.
---trace vs tail --raw: near-duplicate BY DESIGN (tapple: fine — nobody
-reasonably combines them, and they write to different streams: --trace on
-stderr for any command, tail --raw on stdout for tail). tail --raw keeps
-its own flag; both call the same formatter.
-Naming: DECIDED `--trace`. (A top-level --raw was rejected — it would
-collide with tail's existing --raw flag.)
-Help text / docs placement (decided 2026-11-21): `--help` carries only the
-FACT — e.g. "Dump every raw WebSocket frame to stderr ([In]/[Out] format,
-same as tail --raw)." Do NOT put workflow advice in --help (no "redirect
-stderr to a file and grep"): redirecting is generic shell practice, and the
-reason it matters (pi's exec result concatenates stdout+stderr unlabeled
-and truncates at 2000 lines / 50 KB) is harness-specific and will change —
-slsync docs must not couple to one harness's behavior. The redirect pattern
-belongs here as the intended agent usage (`slsync --trace <cmd>
-2>/tmp/trace.log`, then grep the file) and, when it lands, in the Phase 5
-agent skill doc ("non-obvious workflows").
-Synergy: once landed, F7 step 2's wire-capture need (duplicate frames /
-id-carrying non-response frames) can use `slsync --trace ... 2>file`
-instead of the bespoke tools/probe_create_wire.py — or the probe can reuse
-the same hook.
-DOC UPDATES ON COMPLETION: ARCHITECTURE.md (session raw-frame hook + global
-options), --help text (Phase 6 scope); TASKS.md if a Phase 1 "--json global
-option" analogue line is warranted; README when it lands.
-
 ### F20. Item delete: be lenient about what counts as "item missing"; shared not-found validation for inventory references (tapple 2026-11-21)
 Today's findings make the current hard-error behaviour of reference-lookup
 failures actively harmful: the viewer reports "item not in inventory" in at

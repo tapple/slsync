@@ -499,6 +499,32 @@ Options for concern 1:
   llOwnerSay/llSay channel script, `error("...")` Luau script, `]` compile-error
   script — see live-testing findings above.
 
+## Resolved: F21 --trace global option (2026-11-21)
+
+- Implemented: top-level `--trace` (alongside `--json`/`--timeout`) dumps every
+  raw WebSocket frame of the invocation to STDERR, one line per frame,
+  `[In] <raw>` / `[Out] <raw>` — handshake, calls, responses, notifications.
+  The session's on_raw_frame hook feeds it; the format lives in session.py's
+  `format_raw_frame`, shared with `tail --raw`. Frames stay raw (wire-identical
+  JSON, never re-serialized) so captures are greppable. Wired in `cli._session`,
+  so every command gets it.
+- USER-VISIBLE CHANGE: `tail --raw` markers normalized `[in]`/`[out]` →
+  `[In]`/`[Out]` (same commit, per the F21 decision).
+- Intended agent usage: `slsync --trace <cmd> 2>/tmp/trace.log`, then grep the
+  file (per F21 the redirect pattern lives here, not in --help; also belongs in
+  the Phase 5 agent skill doc's "non-obvious workflows" when that lands).
+- Verified live 2026-11-21 (official Release 26.5.1.44155260796 on 9021,
+  published scratch object "Object"): `--trace status` → exactly 12 frames
+  (6 in / 6 out: handshake, session.ok, 4 calls + responses, disconnect);
+  `--trace --json objects show Object` → 6 frames with stdout staying pure
+  parseable JSON; viewer frames captured byte-identical (compact JSON, string
+  ids like "rpc_1066") vs our spaced JSON — proof of no re-serialization;
+  `tail --raw` emits uppercase markers only. Unit tests: formatter + hook
+  wiring (tests/test_session.py, tests/test_cli.py).
+- Synergy (per F21): F7 step 2's wire-capture need can now use
+  `slsync --trace ... 2>file` instead of tools/probe_create_wire.py; the probe
+  is left as-is for now (it scripts the create-race sequence, not just framing).
+
 ## Resolved: morning checklist (after unattended night work, 2026-11-18)
 
 1. ✅ CONFIRMED by tapple: AO scripts intact, no stray notecards seen.

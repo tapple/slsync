@@ -12,7 +12,13 @@ import anyio
 import pytest
 from websockets.asyncio.server import serve
 
-from slsync.session import ViewerRPCError, ViewerSession
+from slsync.session import (
+    CLIENT_FEATURES,
+    CLIENT_VERSION,
+    ViewerRPCError,
+    ViewerSession,
+    format_raw_frame,
+)
 
 
 class FakeViewer:
@@ -241,3 +247,51 @@ async def test_close_sends_disconnect():
             pass
     methods = [m.get("method") for m in fake.received]
     assert "session.disconnect" in methods
+
+
+def test_format_raw_frame():
+    assert format_raw_frame("in", '{"a": 1}') == '[In] {"a": 1}'
+    assert format_raw_frame("out", '{"b": 2}') == '[Out] {"b": 2}'
+
+
+@pytest.mark.anyio
+async def test_raw_frame_hook_captures_all_frames_raw():
+    raw: list[tuple[str, str]] = []
+    async with fake_viewer() as (fake, url):
+        s = ViewerSession(url)
+        s.on_raw_frame = lambda direction, text: raw.append((direction, text))
+        await s.connect()
+        ping = await s.call("system.ping", {"timestamp": 7})
+        await s.close()
+        assert ping["pong"] == "pong"
+
+    ins = [json.loads(t) for d, t in raw if d == "in"]
+    outs = [json.loads(t) for d, t in raw if d == "out"]
+    assert ins, "expected inbound frames"
+    assert outs, "expected outbound frames"
+
+    # Inbound: viewer's handshake request, session.ok, the ping response.
+    assert any(m.get("method") == "session.handshake" and m.get("id") == 1 for m in ins)
+    assert any(m.get("method") == "session.ok" for m in ins)
+    assert any("result" in m and m["result"].get("pong") == "pong" for m in ins)
+    # Outbound: our handshake response, the ping call, the disconnect notification.
+    assert any(m.get("method") == "system.ping" and m.get("id") is not None for m in outs)
+    assert any(m.get("method") == "session.disconnect" for m in outs)
+
+    # Rawness: the outbound handshake response is byte-identical to what
+    # session.py serialized (the hook must not re-serialize).
+    expected_response = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+                "client_name": "slsync",
+                "client_version": CLIENT_VERSION,
+                "protocol_version": "1.0",
+                "languages": ["lsl", "luau"],
+                "features": CLIENT_FEATURES,
+                "challenge_response": fake.challenge_uuid,
+            },
+        }
+    )
+    assert expected_response in [t for d, t in raw if d == "out"]

@@ -84,6 +84,17 @@ NotificationCallback = Callable[[str, dict | None], None]
 RawFrameCallback = Callable[[str, str], None]  # (direction "in"|"out", raw text)
 
 
+def format_raw_frame(direction: str, text: str) -> str:
+    """One line per wire frame: ``[In] <raw>`` / ``[Out] <raw>``.
+
+    Shared by the ``--trace`` global option (stderr, any command) and
+    ``slsync tail --raw`` (stdout). The frame text is kept raw — it is valid
+    JSON on the wire; do not re-serialize.
+    """
+    marker = "[In]" if direction == "in" else "[Out]"
+    return f"{marker} {text}"
+
+
 @dataclass
 class _PendingCall:
     """Holds the outcome of an in-flight JSON-RPC call."""
@@ -131,7 +142,8 @@ class ViewerSession:
         self.notifications: list[tuple[float, str, dict | None]] = []
         self.on_notification: NotificationCallback | None = None
         # Optional hook for every wire frame, before parsing ("in") or
-        # after serialising ("out"). Used by `slsync tail --raw`.
+        # after serialising ("out"). Used by the ``--trace`` global option
+        # (any command) and by `slsync tail --raw`.
         self.on_raw_frame: RawFrameCallback | None = None
 
     # ------------------------------------------------------------- lifecycle

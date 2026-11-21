@@ -49,3 +49,25 @@ def test_is_sim_rename(candidate, wanted, expected):
     from slsync.cli import _is_sim_rename
 
     assert _is_sim_rename(candidate, wanted) is expected
+
+
+def test_top_level_help_documents_trace():
+    result = CliRunner().invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    assert "--trace" in result.output
+    assert "stderr" in result.output
+
+
+def test_session_trace_hook_writes_formatted_frames_to_stderr(capsys):
+    from slsync.cli import _session
+
+    s = _session({"url": "ws://127.0.0.1:1", "trace": True, "connect_timeout": 1.0})
+    assert s.on_raw_frame is not None
+    s.on_raw_frame("in", '{"a": 1}')
+    s.on_raw_frame("out", '{"b": 2}')
+    captured = capsys.readouterr()
+    assert captured.out == ""  # trace goes to stderr, never stdout
+    assert captured.err == '[In] {"a": 1}\n[Out] {"b": 2}\n'
+
+    s_off = _session({"url": "ws://127.0.0.1:1", "trace": False, "connect_timeout": 1.0})
+    assert s_off.on_raw_frame is None

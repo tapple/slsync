@@ -19,6 +19,7 @@ from .session import (
     ViewerError,
     ViewerRPCError,
     ViewerSession,
+    format_raw_frame,
 )
 
 Obj = dict[str, Any]
@@ -39,7 +40,12 @@ def _execute(obj: Obj, run: Callable[[], Any]) -> Any:
 
 
 def _session(obj: Obj) -> ViewerSession:
-    return ViewerSession(obj["url"], timeout=obj["connect_timeout"])
+    s = ViewerSession(obj["url"], timeout=obj["connect_timeout"])
+    if obj["trace"]:
+        s.on_raw_frame = lambda direction, text: click.echo(
+            format_raw_frame(direction, text), err=True
+        )
+    return s
 
 
 def _emit_json(payload: Any) -> None:
@@ -89,6 +95,11 @@ def _resolve_prim_or_die(objs: list[dict], address: str):
     help="Emit raw JSON instead of formatted text.",
 )
 @click.option(
+    "--trace",
+    is_flag=True,
+    help="Dump every raw WebSocket frame to stderr ([In]/[Out] format, same as tail --raw).",
+)
+@click.option(
     "--timeout",
     default=60.0,
     show_default=True,
@@ -104,11 +115,12 @@ def _resolve_prim_or_die(objs: list[dict], address: str):
 )
 @click.version_option(CLIENT_VERSION, prog_name="slsync")
 @click.pass_context
-def cli(ctx: click.Context, url: str, as_json: bool, timeout: float, connect_timeout: float) -> None:
+def cli(ctx: click.Context, url: str, as_json: bool, trace: bool, timeout: float, connect_timeout: float) -> None:
     """Talk to the Second Life viewer's editor WebSocket server."""
     ctx.obj = {
         "url": url,
         "json": as_json,
+        "trace": trace,
         "timeout": timeout,
         "connect_timeout": connect_timeout,
     }
@@ -1032,7 +1044,7 @@ def _fmt_tail_line(kind: str, params: dict, color: bool = False) -> str:
     "--raw",
     is_flag=True,
     help="Print every wire frame of THIS connection exactly as received/sent, "
-    "[in]/[out]-prefixed (handshake + own calls), plus ALL broadcast "
+    "[In]/[Out]-prefixed (handshake + own calls), plus ALL broadcast "
     "notifications from any source. Sibling connections' request/response pairs "
     "are NOT visible (they go only to that connection). Protocol debugging. "
     "Ignores --kinds/--jsonl/--object.",
@@ -1088,7 +1100,7 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
 
         if raw:
             s.on_raw_frame = lambda direction, text: click.echo(
-                f"[{direction}] {text}"
+                format_raw_frame(direction, text)
             )
             return s
 
