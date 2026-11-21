@@ -30,7 +30,7 @@ src/slsync/
   __init__.py
   session.py    # ViewerSession: connect/handshake/call/notify, anyio+websockets;
                 # on_frame hook (every wire frame: Direction, raw, parsed-or-None);
-                # format_raw_frame (shared [In]/[Out] line format)
+                # format_raw_frame (shared [in ]/[out] line format)
   cli.py        # click entrypoint (slsync ...); all commands incl. tail
   objects.py    # object tree helpers (find prim/item in published trees)
 ```
@@ -49,10 +49,11 @@ Design rules:
   behaviour stays identical.
 - Output: human-readable tables/text by default; `--json` for raw JSON everywhere.
 - `--trace` (global): dump every raw WebSocket frame of the invocation to
-  stderr, one `[In] <raw JSON>` / `[Out] <raw JSON>` line per frame (handshake,
-  calls, responses, notifications). Wired via the `ViewerSession.on_frame`
-  hook in `cli._session`, so every command gets it; `tail --raw` uses the
-  same `format_raw_frame` but on stdout. Frames are wire-identical (never
+  stderr, one `[in ] <raw JSON>` / `[out] <raw JSON>` line per frame
+  (handshake, calls, responses, notifications; column-aligned markers). Wired
+  via the `ViewerSession.on_frame` hook in `cli._session`, so every command
+  gets it; `tail --raw` uses the same format — and the same kind-based
+  terminal colouring — on stdout. Frames are wire-identical (never
   re-serialized), so captures are greppable.
 - Viewer is "dispatched, not applied" for many mutating calls (see gotchas) —
   a `--wait-update` flag waits for the confirming `object.update`.
@@ -121,6 +122,16 @@ these ad-hoc reconciliation loops and rewrites this section (F5 step 3).
   colours on a TTY only (`NO_COLOR` disables; files stay clean): owner_say yellow,
   debug red, errors red, Luau errors white-on-red (fatal), system kinds grey.
 - `--jsonl`: one JSON object per line on stdout (agent mode; status → stderr).
+- Kinds: the TailKind enum (13 kinds; TAIL_KINDS derived from it) — console
+  kinds (default: owner_say,debug,error), `system` (session.ok, update,
+  compiled, publish, unpublish, unknown notifications, our disconnect), call
+  traffic (call/call_in, response_ok/response_error, response_out_*), and
+  protocol errors (malformed, invalid, invalid_response). Classified by
+  `cli._classify_tail_frame`, which is TOTAL (every frame maps to a kind), so
+  raw/trace colour every line by kind on a terminal via TAIL_COLORS — basic
+  ANSI only, so the terminal's own palette applies. System notifications
+  print just the method in human mode; only console kinds and system's
+  update/publish/unpublish carry an object id (--object filtering).
 - `--raw`: every wire frame of THIS connection as received/sent (`[In]`/`[Out]`)
   plus ALL broadcast notifications from any source. Sibling connections'
   request/response pairs are NOT visible (they go only to that connection).

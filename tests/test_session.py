@@ -273,8 +273,8 @@ async def test_close_sends_disconnect():
 
 
 def test_format_raw_frame():
-    assert format_raw_frame(Direction.IN, '{"a": 1}') == '[In] {"a": 1}'
-    assert format_raw_frame(Direction.OUT, '{"b": 2}') == '[Out] {"b": 2}'
+    assert format_raw_frame(Direction.IN, '{"a": 1}') == '[in ] {"a": 1}'
+    assert format_raw_frame(Direction.OUT, '{"b": 2}') == '[out] {"b": 2}'
 
 
 @pytest.mark.anyio

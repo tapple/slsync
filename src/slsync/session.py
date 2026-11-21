@@ -97,14 +97,13 @@ FrameCallback = Callable[[Direction, str, dict | None], None]
 
 
 def format_raw_frame(direction: Direction, frame_raw: str) -> str:
-    """One line per wire frame: ``[In] <raw>`` / ``[Out] <raw>``.
+    """One line per wire frame: ``[in ] <raw>`` / ``[out] <raw>`` (column-aligned).
 
     Shared by the ``--trace`` global option (stderr, any command) and
     ``slsync tail --raw`` (stdout). The frame text is kept raw — it is valid
     JSON on the wire; do not re-serialize.
     """
-    marker = "[In]" if direction is Direction.IN else "[Out]"
-    return f"{marker} {frame_raw}"
+    return f"[{direction.value:<3}] {frame_raw}"
 
 
 @dataclass
