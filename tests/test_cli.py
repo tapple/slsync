@@ -23,6 +23,7 @@ from slsync.cli import cli
         (["scripts", "--help"], 0),
         (["start", "--help"], 0),
         (["stop", "--help"], 0),
+        (["reset", "--help"], 0),
         (["tail", "--help"], 0),
         (["commands", "list", "--help"], 0),
         (["commands", "run", "--help"], 0),

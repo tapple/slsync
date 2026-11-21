@@ -929,10 +929,10 @@ def stop(obj: Obj, item_ref: str, wait_update: bool) -> None:
     _set_running_cmd(obj, item_ref, False, wait_update)
 
 
-@scripts_group.command("reset")
+@cli.command("reset")
 @click.argument("item_ref")
 @click.pass_obj
-def scripts_reset(obj: Obj, item_ref: str) -> None:
+def reset(obj: Obj, item_ref: str) -> None:
     """Reset a script to its default state (requires modify permission)."""
 
     async def run() -> dict:
