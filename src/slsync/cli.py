@@ -253,7 +253,7 @@ def objects_list(obj: Obj) -> None:
         return
     if not objs:
         click.echo(
-            "no objects explored. Use 'slsync objects explore <object_uuid>' "
+            "no objects explored. Use 'slsync publish <object_uuid>' "
             "or 'Explore in IDE' in the viewer."
         )
         return
@@ -263,7 +263,7 @@ def objects_list(obj: Obj) -> None:
         click.echo(O.render_object(o))
 
 
-@objects_group.command("explore")
+@cli.command("publish")
 @click.argument("object_ref")
 @click.option(
     "--wait",
@@ -273,7 +273,7 @@ def objects_list(obj: Obj) -> None:
     help="Seconds to wait for the object to be published.",
 )
 @click.pass_obj
-def objects_explore(obj: Obj, object_ref: str, wait: float) -> None:
+def publish(obj: Obj, object_ref: str, wait: float) -> None:
     """Ask the viewer to start exploring an object (by UUID).
 
     Requires modify permission on the object. Waits for the object to be
