@@ -474,11 +474,11 @@ def items_create(obj: Obj, prim_ref: str, name: str, item_type: str, vm: str, te
     click.echo(O.item_line(p))
 
 
-@items_group.command("delete")
+@cli.command("rm")
 @click.argument("item_ref")
 @click.option("-y", "--yes", is_flag=True, help="Do not ask for confirmation.")
 @click.pass_obj
-def items_delete(obj: Obj, item_ref: str, yes: bool) -> None:
+def rm(obj: Obj, item_ref: str, yes: bool) -> None:
     """Delete a script or notecard (requires modify permission)."""
 
     async def run() -> dict:

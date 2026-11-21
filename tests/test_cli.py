@@ -15,6 +15,7 @@ from slsync.cli import cli
         (["status", "--help"], 0),
         (["publish", "--help"], 0),
         (["unpublish", "--help"], 0),
+        (["rm", "--help"], 0),
         (["objects", "--help"], 0),
         (["items", "--help"], 0),
         (["get", "--help"], 0),
