@@ -310,10 +310,10 @@ def publish(obj: Obj, object_ref: str, wait: float) -> None:
     click.echo(O.render_object(p["object"]))
 
 
-@objects_group.command("stop")
+@cli.command("unpublish")
 @click.argument("object_ref")
 @click.pass_obj
-def objects_stop(obj: Obj, object_ref: str) -> None:
+def unpublish(obj: Obj, object_ref: str) -> None:
     """Stop exploring an object (by UUID or name). Idempotent."""
 
     async def run() -> dict:
