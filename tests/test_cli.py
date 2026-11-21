@@ -1,6 +1,7 @@
 """Smoke tests for the click CLI surface (no viewer needed)."""
 
 import pytest
+import click
 from click.testing import CliRunner
 
 from slsync.cli import cli
@@ -16,6 +17,7 @@ from slsync.cli import cli
         (["publish", "--help"], 0),
         (["unpublish", "--help"], 0),
         (["rm", "--help"], 0),
+        (["mv", "--help"], 0),
         (["objects", "--help"], 0),
         (["items", "--help"], 0),
         (["get", "--help"], 0),
@@ -33,6 +35,43 @@ def test_cli_help(args, expected):
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == expected, result.output
     assert "slsync" in result.output
+
+
+def test_resolve_prim_or_item_precedence():
+    from slsync.cli import _resolve_prim_or_item_or_die
+
+    o1 = "11111111-1111-1111-1111-111111111111"
+    p2 = "22222222-2222-2222-2222-222222222222"
+    p3 = "33333333-3333-3333-3333-333333333333"
+    i1 = "44444444-4444-4444-4444-444444444444"
+    objs = [
+        {
+            "object_id": o1,
+            "object_name": "Obj",
+            "inventory": [{"item_id": i1, "name": "Child", "type": "script"}],
+            "linked_objects": [
+                {"link_id": p2, "link_number": 2, "link_name": "Child", "inventory": []},
+                {"link_id": p3, "link_number": 3, "link_name": "Spur", "inventory": []},
+            ],
+        }
+    ]
+    # Item beats prim on the same two-segment address (name collision).
+    kind, prim, item = _resolve_prim_or_item_or_die(objs, "Obj/Child")
+    assert (kind, item["item_id"]) == ("item", i1)
+    # No item named Spur: falls through to the child prim.
+    kind, prim, item = _resolve_prim_or_item_or_die(objs, "Obj/Spur")
+    assert (kind, prim["id"], item) == ("prim", p3, None)
+    # Bare object name: root prim (no item named 'Obj').
+    kind, prim, item = _resolve_prim_or_item_or_die(objs, "Obj")
+    assert (kind, prim["id"], item) == ("prim", o1, None)
+    # Canonical ':' form is item-only (uuid prim, searchable in any object).
+    kind, prim, item = _resolve_prim_or_item_or_die(objs, f"{o1}:{i1}")
+    assert (kind, item["item_id"]) == ("item", i1)
+    with pytest.raises(click.ClickException):
+        _resolve_prim_or_item_or_die(objs, f"{p2}:{i1}")  # i1 not in prim p2
+    # Matches neither.
+    with pytest.raises(click.ClickException):
+        _resolve_prim_or_item_or_die(objs, "Obj/Nope")
 
 
 @pytest.mark.parametrize(

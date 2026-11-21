@@ -76,6 +76,33 @@ def _resolve_prim_or_die(objs: list[dict], address: str):
         raise click.ClickException(str(e)) from e
 
 
+def _resolve_prim_or_item_or_die(objs: list[dict], address: str) -> tuple[str, dict, dict | None]:
+    """Resolve an address to ("item", prim, item) or ("prim", prim, None).
+
+    Items are tried first: an address that could match both an item and a
+    prim (e.g. a child prim and a root-inventory item with the same name)
+    resolves to the item. The ':' canonical form is item-only and never
+    falls through to prim resolution.
+    """
+    if ":" in address:
+        try:
+            _, prim, item = O.resolve_item(objs, address)
+            return "item", prim, item
+        except O.AddressError as e:
+            raise click.ClickException(f"no item matches {address!r}: {e}") from e
+    try:
+        _, prim, item = O.resolve_item(objs, address)
+        return "item", prim, item
+    except O.AddressError as item_err:
+        try:
+            _, prim = _resolve_prim_or_die(objs, address)
+            return "prim", prim, None
+        except click.ClickException:
+            raise click.ClickException(
+                f"{address!r} matches no item or prim ({item_err})"
+            ) from item_err
+
+
 # --------------------------------------------------------------------- group
 
 
@@ -376,13 +403,46 @@ def _prim_modify(obj: Obj, prim_ref: str, props: dict) -> None:
     click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
-@objects_group.command("rename")
-@click.argument("prim_ref")
-@click.argument("name")
+@cli.command("mv")
+@click.argument("src")
+@click.argument("dst")
 @click.pass_obj
-def objects_rename(obj: Obj, prim_ref: str, name: str) -> None:
-    """Rename a prim (root or child)."""
-    _prim_modify(obj, prim_ref, {"name": name})
+def mv(obj: Obj, src: str, dst: str) -> None:
+    """Rename a prim or inventory item in place (SRC = prim or item address).
+
+    DST must be a plain new name (no path, no extension for items): the
+    protocol supports in-place renames only (object.modify /
+    object.item.modify), not moving an item to another prim. If SRC could
+    match both an item and a prim, the item wins. Dispatched, not applied:
+    confirmation arrives via object.update.
+    """
+    if "/" in dst or ":" in dst:
+        raise click.ClickException(
+            "DST must be a plain new name: the protocol supports in-place "
+            "renames only, not moving to another prim"
+        )
+
+    async def run() -> dict:
+        async with _session(obj) as s:
+            objs = await O.fetch_published(s, timeout=obj["timeout"])
+            kind, prim, item = _resolve_prim_or_item_or_die(objs, src)
+            if kind == "item":
+                return await s.call(
+                    "object.item.modify",
+                    {"prim_id": prim["id"], "item_id": item["item_id"], "name": dst},
+                    timeout=obj["timeout"],
+                )
+            return await s.call(
+                "object.modify",
+                {"prim_id": prim["id"], "name": dst},
+                timeout=obj["timeout"],
+            )
+
+    p = _execute(obj, run)
+    if obj["json"]:
+        _emit_json(p)
+        return
+    click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
 @objects_group.command("describe")
@@ -516,15 +576,6 @@ def _item_modify(obj: Obj, item_ref: str, props: dict) -> None:
         _emit_json(p)
         return
     click.echo(f"dispatched (confirmation arrives via object.update): {p}")
-
-
-@items_group.command("rename")
-@click.argument("item_ref")
-@click.argument("new_name")
-@click.pass_obj
-def items_rename(obj: Obj, item_ref: str, new_name: str) -> None:
-    """Rename an item (pure inventory name, no file extension)."""
-    _item_modify(obj, item_ref, {"name": new_name})
 
 
 @items_group.command("describe")
