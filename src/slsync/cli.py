@@ -445,13 +445,39 @@ def mv(obj: Obj, src: str, dst: str) -> None:
     click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
-@objects_group.command("describe")
-@click.argument("prim_ref")
+@cli.command("describe")
+@click.argument("ref")
 @click.argument("description")
 @click.pass_obj
-def objects_describe(obj: Obj, prim_ref: str, description: str) -> None:
-    """Set a prim's description."""
-    _prim_modify(obj, prim_ref, {"description": description})
+def describe(obj: Obj, ref: str, description: str) -> None:
+    """Set a prim's or item's description (REF = prim or item address).
+
+    If REF could match both an item and a prim, the item wins. Dispatched,
+    not applied: confirmation arrives via object.update.
+    """
+
+    async def run() -> dict:
+        async with _session(obj) as s:
+            objs = await O.fetch_published(s, timeout=obj["timeout"])
+            kind, prim, item = _resolve_prim_or_item_or_die(objs, ref)
+            if kind == "item":
+                return await s.call(
+                    "object.item.modify",
+                    {"prim_id": prim["id"], "item_id": item["item_id"],
+                     "description": description},
+                    timeout=obj["timeout"],
+                )
+            return await s.call(
+                "object.modify",
+                {"prim_id": prim["id"], "description": description},
+                timeout=obj["timeout"],
+            )
+
+    p = _execute(obj, run)
+    if obj["json"]:
+        _emit_json(p)
+        return
+    click.echo(f"dispatched (confirmation arrives via object.update): {p}")
 
 
 @objects_group.command("perms")
@@ -576,15 +602,6 @@ def _item_modify(obj: Obj, item_ref: str, props: dict) -> None:
         _emit_json(p)
         return
     click.echo(f"dispatched (confirmation arrives via object.update): {p}")
-
-
-@items_group.command("describe")
-@click.argument("item_ref")
-@click.argument("description")
-@click.pass_obj
-def items_describe(obj: Obj, item_ref: str, description: str) -> None:
-    """Set an item's description."""
-    _item_modify(obj, item_ref, {"description": description})
 
 
 @items_group.command("perms")
