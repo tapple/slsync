@@ -37,10 +37,15 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
     its own object ("Clover" the Irish Cob (Copyable), 86 items, 8 prims).
   - Unowned (copyable) objects report owner_id = NULL UUID — for a worn
     attachment this looks wrong, see bug-report item B9.
-- (2026-11-22, Alchemy) a worn attachment appears as a CHILD PRIM of the
-  object the avatar is sitting on (its root object id + full inventory in
-  linked_objects), and the sat-on object's next_owner masks vanish from
-  every prim without any user action — see bug-report item B8.
+- (2026-11-22, both viewers) a sitting avatar is exported as a CHILD PRIM of
+  the object it sits on — without `permissions.next_owner` — and an attachment
+  worn while seated also appears as a child prim (the attachment's root object
+  id + full inventory in linked_objects); standing does not clear it — the
+  avatar + attachments still show as child prims on the next object.list
+  (unlike ordinary link/unlink, which reflects immediately without
+  republishing); the sat-on object's next_owner masks can also vanish from
+  every prim without any user action — see bug-report item B8 (posted as
+  item #9).
 - `object.item.create` post-check **systematically races** the inventory sync and
   fails with "Item was not found in updated inventory" even though the item is
   created in-world → client workaround: diff inventories with retries (~20 s).
@@ -221,7 +226,8 @@ expected vs actual — repro steps.
   global_method_count semantics) was posted later with prose compaction. Draft
   item #8 (multi-select "only first processed") was NOT posted — tapple disputed
   it and the source confirms her side (button disabled for multi-root selections);
-  see FOLLOWUPS.md F3.
+  see FOLLOWUPS.md F3. Item #9 (sitting avatar exported as a child prim of the
+  sat-on object — B8, confirmed in all viewers) posted 2026-11-22.
 - Alchemy report: SENT to Rye (trimmed form: B2 + B6 + confirmed-working list +
   pointer to this repo; shared bugs referenced via the official report link).
 
@@ -395,6 +401,50 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 - Alchemy 26.5.1.68594, same session: three analogous pre-client failed clicks (10:24:16Z, 10:28:34Z, 10:28:37Z) but a clean single-click publish at 12:29:43Z — either flip parity happened to land right or state got reconciled; ask tapple what label 9020 showed.
 - Code pointers (both viewers): llpanelcontents.cpp onClickPublish / getState (`mPublishButton->setToggleState(server && server->isObjectPublished(...))`); floater_tools.xml `name="button publish"`, is_toggle=true, label_selected="Stop Exploring".
 - Bug-report consequence: item #4's repro step (press Explore in IDE with a client connected) can misbehave on 26.5.1 — the posted repro steps should use protocol-based exploration (object.request over the editor websocket) or note this quirk.
+
+### B8. Sitting avatar appears as a child prim of the sat-on object (no `permissions.next_owner`); attachment worn while seated also a child prim; phantoms persist in `object.list` after standing (official 26.5.1 + Alchemy 26.5.1, 2026-11-22)
+- Scope correction (2026-11-22, tapple): NOT Alchemy-specific — confirmed in
+  ALL viewers (official 26.5.1 + Alchemy 26.5.1) by additional live testing;
+  posted 2026-11-22 as item #9 in the official report (feedback.secondlife.com
+  thread at the top of this section). Posted text, verbatim:
+  - **9. If an object is published while an avatar is sitting on it, the avatar shows up as a child prim**
+  - Seated avatars should probably not be published over the script websocket. Additionally, seated avatars have additional bugs in how they are exported:
+    - Seated avatars are exported with missing `permissions.next_owner`
+    - If the avatar adds an attachment while seated, that attachment also shows up as a child prim of the prim they are sitting on (**Very incorrect**)
+    - If the avatar stands up, they and their attachments are still shown as child prims on the next `object.list`. This is in contrast with normal child prim linking and unlinking, which is reflected immediately on the next 'object.list' without republishing
+- Setup (wire captures below are Alchemy 9020): tapple's avatar sits on the
+  published "Aureus Starchaser" linkset (9020, 9 child prims) and then wears a
+  complex attachment ("Boarish" the Ancient Forest Spirit — its own
+  5-prim/114-item linkset).
+- Wire evidence (object.list via slsync --trace; the on-file captures are all
+  Alchemy 9020 — the official-viewer repro is from live testing, no official
+  wire log salvaged yet):
+  - evidence/linkset-wire-20261122T1721Z-9020-alchemy.log (before wearing): 9 child prims; object and every prim carry permissions.next_owner; the sitting avatar is present as "Link #10" (0 items, owner mask only).
+  - evidence/objects-wire-20261122T1758Z-9020-alchemy.log (after wearing): 11 child prims — the attachment's ROOT OBJECT (id 134516b4-d6b1-2bde-18be-ca3835954ef5, exactly its later standalone-published object id) appears as "Link #11" carrying the attachment's FULL 114-item inventory and full perms; plus a spurious "Link #12" (1 item). next_owner is DROPPED from the object and from every prim that carried it an hour earlier (same prim ids, same non-zero owner masks).
+  - evidence/objects-wire-20261122T1824Z-9020-alchemy.log (attachment ALSO published standalone): the attachment is visible both standalone AND still as Aureus's "Link #11"; "Link #12" gone (10 prims). next_owner still absent.
+- tapple made NO changes to Aureus between captures; the prim-count churn (9→11→10) and the next_owner loss are not explained by any world action. Her assessment: attachments are not child prims of the sat-on object (only the avatar is), so the attachment in linked_objects is definitely wrong.
+- Revised analysis (2026-11-22): with the official-viewer repro, the earlier
+  "suspect Alchemy mishandles the sitting avatar" is superseded — this is
+  SHARED sitting-state export behaviour in both viewers. The full set of
+  deviations: (1) sitting exports the avatar as a child prim of the sat-on
+  object — it probably should not be published over the script websocket at
+  all; (2) the seated avatar is exported without permissions.next_owner;
+  (3) an attachment added while seated is exported as a child prim of the
+  sat-on prim (attachment's root object id + full inventory in
+  linked_objects — definitely wrong); (4) standing up does NOT reconcile —
+  the avatar and its attachments still show as child prims on the next
+  object.list, in contrast to ordinary link/unlink which reflects immediately
+  without republishing. Whether/when the phantom entries eventually clear
+  after standing is untested. The 17:21→17:58 loss of next_owner from the
+  sat-on object's own prims (same prim ids/masks, no world action) is a
+  further state corruption in the same seated state; mechanism not pinned
+  down.
+- Consequence for slsync: while an avatar sits on a published object (with
+  attachments) — and, per the stand-up test, at least on the object.list
+  fetched immediately after it stands up — the engine's per-prim cache for
+  that object can contain a phantom child prim whose "inventory" is really
+  the attachment's — reconciliation predicates should not trust link
+  membership in this state.
 
 ### B9. Published attachment reports owner_id = NULL UUID (official 26.5.1 + Alchemy 26.5.1, 2026-11-22)
 - Setup: tapple's worn complex attachment ("Clover" the Irish Cob (Copyable) — Pippin's attachment) is published from the official viewer (9021).
