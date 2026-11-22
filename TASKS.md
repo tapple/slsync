@@ -22,7 +22,7 @@ Collaborator: tapple (she/her). Announce before every live probe.
 - [x] Timeouts: per-call default 60 s; connect/handshake 15 s; `--timeout` /
       `--connect-timeout` global options
 - [x] `--trace` global option: dump every raw WebSocket frame to stderr
-      (`[In]`/`[Out]` lines; shared format with `tail --raw`)
+      (`[HH:MM:SS.mmm in ]`/`[out]` lines; shared format with `tail --raw`)
 - [x] Unit-test the JSON-RPC framing against a fake in-process WebSocket server
       (no live viewer needed): handshake, call/response, error mapping, notifications,
       timeouts, viewer→client requests, disconnect

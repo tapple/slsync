@@ -30,7 +30,7 @@ src/slsync/
   __init__.py
   session.py    # ViewerSession: connect/handshake/call/notify, anyio+websockets;
                 # on_frame hook (every wire frame: Direction, raw, parsed-or-None);
-                # format_raw_frame (shared [in ]/[out] line format)
+                # format_raw_frame (shared timestamped [HH:MM:SS.mmm in ]/[out] line format)
   cli.py        # click entrypoint (slsync ...); all commands incl. tail
   objects.py    # object tree helpers (find prim/item in published trees)
 ```
@@ -49,8 +49,11 @@ Design rules:
   behaviour stays identical.
 - Output: human-readable tables/text by default; `--json` for raw JSON everywhere.
 - `--trace` (global): dump every raw WebSocket frame of the invocation to
-  stderr, one `[in ] <raw JSON>` / `[out] <raw JSON>` line per frame
-  (handshake, calls, responses, notifications; column-aligned markers). Wired
+  stderr, one `[HH:MM:SS.mmm in ] <raw JSON>` / `[HH:MM:SS.mmm out] <raw JSON>`
+  line per frame (local-time stamp = when slsync sent/received the frame;
+  same wall-clock view as the viewer logs and the evidence/ captures;
+  markers keep their `<3` column padding; handshake, calls, responses,
+  notifications). Wired
   via the `ViewerSession.on_frame` hook in `cli._session`, so every command
   gets it; `tail --raw` uses the same format — and the same kind-based
   terminal colouring — on stdout. Frames are wire-identical (never

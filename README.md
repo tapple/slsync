@@ -46,8 +46,8 @@ slsync commands run viewer.teleport --param object_id=<uuid>
 ```
 
 Global flags: `--json` (raw JSON output), `--timeout`, `--connect-timeout`,
-`--trace` (dump every raw WebSocket frame to stderr as `[in ]`/`[out]` lines —
-protocol debugging, same format as `tail --raw`).
+`--trace` (dump every raw WebSocket frame to stderr as `[HH:MM:SS.mmm in ]`/`[out]`
+lines — protocol debugging, same format as `tail --raw`).
 
 ## Notes
 

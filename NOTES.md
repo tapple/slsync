@@ -499,6 +499,20 @@ Options for concern 1:
   llOwnerSay/llSay channel script, `error("...")` Luau script, `]` compile-error
   script — see live-testing findings above.
 
+## Resolved: F24 timestamps in --raw/--trace logs (2026-11-22)
+
+- USER-VISIBLE CHANGE: every `--trace` / `tail --raw` line now carries a
+  local-time stamp: `[HH:MM:SS.mmm in ] <raw>` / `[HH:MM:SS.mmm out] <raw>`
+  (markers keep the `<3` column padding from the pre-timestamp format). The
+  stamp is `time.time()` at send/receive — the same epoch source as tail's
+  --jsonl `ts` field, just wall-clock formatted to match the evidence/ wire
+  captures (tools/probe_create_wire.py) and the viewer logs (local time).
+  Format lives in `session.format_raw_frame(direction, frame_raw, ts=None)`;
+  `ts` (epoch seconds) overrides the clock for the deterministic unit tests
+  (regex asserts; timezone-independent). Human `tail` lines and `--jsonl`
+  output are unchanged. Docs updated in the same change: README global flags,
+  ARCHITECTURE.md --trace rule, TASKS.md --trace line, both --help texts.
+
 ## Resolved: F21 --trace global option (2026-11-21)
 
 - Implemented: top-level `--trace` (alongside `--json`/`--timeout`) dumps every

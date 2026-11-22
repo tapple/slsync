@@ -97,7 +97,7 @@ def _resolve_prim_or_die(objs: list[dict], address: str):
 @click.option(
     "--trace",
     is_flag=True,
-    help="Dump every raw WebSocket frame to stderr ([in ]/[out] markers, same as tail --raw).",
+    help="Dump every raw WebSocket frame to stderr ([HH:MM:SS.mmm in ]/[out] markers, same as tail --raw).",
 )
 @click.option(
     "--timeout",
@@ -1086,7 +1086,7 @@ def _paint(text: str, code: str, color: bool) -> str:
 def _paint_raw_line(
     direction: Direction, frame_raw: str, frame_parsed: dict | None, color: bool
 ) -> str:
-    """A raw/trace line: [in ]/[out] marker + raw frame, coloured by kind."""
+    """A raw/trace line: timestamped [HH:MM:SS.mmm in ]/[out] marker + raw frame, coloured by kind."""
     line = format_raw_frame(direction, frame_raw)
     if not color:
         return line
@@ -1169,7 +1169,7 @@ def _fmt_tail_line(
     "--raw",
     is_flag=True,
     help="Print every wire frame of THIS connection exactly as received/sent, "
-    "[In]/[Out]-prefixed (handshake + own calls), plus ALL broadcast "
+    "[HH:MM:SS.mmm in ]/[out]-prefixed (handshake + own calls), plus ALL broadcast "
     "notifications from any source. Sibling connections' request/response pairs "
     "are NOT visible (they go only to that connection). Protocol debugging. "
     "Ignores --kinds/--jsonl/--object.",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 import uuid
 from contextlib import asynccontextmanager
@@ -273,8 +274,22 @@ async def test_close_sends_disconnect():
 
 
 def test_format_raw_frame():
-    assert format_raw_frame(Direction.IN, '{"a": 1}') == '[in ] {"a": 1}'
-    assert format_raw_frame(Direction.OUT, '{"b": 2}') == '[out] {"b": 2}'
+    # Fixed ts: asserts millisecond precision and the <3 direction padding
+    # without depending on the local timezone (HH:MM:SS via regex).
+    ts = 1721145600.456
+    assert re.fullmatch(
+        r'\[\d{2}:\d{2}:\d{2}\.456 in \] \{"a": 1\}',
+        format_raw_frame(Direction.IN, '{"a": 1}', ts=ts),
+    )
+    assert re.fullmatch(
+        r'\[\d{2}:\d{2}:\d{2}\.456 out\] \{"b": 2\}',
+        format_raw_frame(Direction.OUT, '{"b": 2}', ts=ts),
+    )
+    # No ts: the clock supplies the stamp (still well-formed).
+    assert re.fullmatch(
+        r'\[\d{2}:\d{2}:\d{2}\.\d{3} in \] \{"a": 1\}',
+        format_raw_frame(Direction.IN, '{"a": 1}'),
+    )
 
 
 @pytest.mark.anyio
