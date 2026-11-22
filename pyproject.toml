@@ -11,6 +11,7 @@ requires-python = ">=3.13"
 dependencies = [
     "anyio>=4.16.0",
     "click>=8.5.1",
+    "pydantic>=2.14.4",
     "websockets>=17.4",
 ]
 

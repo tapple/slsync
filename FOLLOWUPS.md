@@ -437,6 +437,17 @@ Steps (each independently shippable; unit-test with FakeViewer where noted):
      all reduce to; explicit .invalidate() hooks for mutating calls.
    - _is_sim_rename is absorbed here as the predicate helper "which new-looking item
      did WE just create", renamed per F16 (e.g. _plausibly_created_item).
+   - WIRE SHAPES (2026-11-22, tapple): the item shape is defined in
+     src/slsync/models.py (pydantic `Item`: uuid.UUID ids, enums
+     ItemType/ScriptLanguage/ScriptVM, ItemPermFlags with boundary=KEEP —
+     the viewer sends owner=0x7FFFFFFF = wiki PERM_ALL in practice;
+     description/permissions/creator_id are REQUIRED despite the spec
+     marking them optional — tapple's call, revise if ever seen omitted;
+     evidence/*.log validated as a drift pin by tests/test_models.py).
+     Models are bidirectional (parse + wire-shaped model_dump for
+     sending changes). Engine rewiring onto `Item` is pending with the
+     stashed engine work (git stash "F5.4"); until then models.py is
+     unused.
    Unit-test with FakeViewer: create-race error, wrong-id response (F7), stale
    snapshot, duplicate broadcasts, mark-during-poll coalescing. put() becomes a thin
    composition of named steps over this engine.

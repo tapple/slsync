@@ -32,6 +32,9 @@ src/slsync/
                 # on_frame hook (every wire frame: Direction, raw, parsed-or-None);
                 # format_raw_frame (shared [In]/[Out] line format)
   cli.py        # click entrypoint (slsync ...); all commands incl. tail
+  models.py     # pydantic models for wire shapes (InvItem et al., spec
+                # ObjectInventoryItem); uuid/enum/Flag-typed, boundary=KEEP
+                # perm masks; validated by tests against evidence/*.log
   objects.py    # object tree helpers (find prim/item in published trees)
 ```
 
