@@ -7,6 +7,7 @@ import os
 import re
 import sys
 import time
+from enum import Enum
 from typing import Any, Callable
 
 import anyio
@@ -43,9 +44,7 @@ def _execute(obj: Obj, run: Callable[[], Any]) -> Any:
 def _session(obj: Obj) -> ViewerSession:
     s = ViewerSession(obj["url"], timeout=obj["connect_timeout"])
     if obj["trace"]:
-        s.on_frame = lambda direction, frame_raw, _frame_parsed: click.echo(
-            format_raw_frame(direction, frame_raw), err=True
-        )
+        s.on_frame = _raw_frame_printer(to_stderr=True)
     return s
 
 
@@ -165,7 +164,7 @@ class SectionedHelpGroup(click.Group):
 @click.option(
     "--trace",
     is_flag=True,
-    help="Dump every raw WebSocket frame to stderr ([In]/[Out] format, same as tail --raw).",
+    help="Dump every raw WebSocket frame to stderr ([HH:MM:SS.mmm in ]/[out] markers, same as tail --raw).",
 )
 @click.option(
     "--timeout",
@@ -970,81 +969,206 @@ def reset(obj: Obj, item_ref: str) -> None:
 
 # ---------------------------------------------------------------------- tail
 
-# All notification kinds tail can render; default is the console-relevant ones.
-TAIL_KINDS = ("debug", "error", "update", "compiled", "publish", "unpublish")
-DEFAULT_TAIL_KINDS = ("debug", "error")
+
+class TailKind(Enum):
+    """Event kinds `slsync tail` can render.
+
+    The classifier is TOTAL: every possible wire frame maps to exactly one
+    kind, so every line tail --raw / --trace prints is classifiable (and
+    colourable). Kinds with distinct purposes stay distinct even when they
+    share a colour (e.g. call vs call_in); each kind maps to exactly one
+    colour (TAIL_COLORS).
+    """
+
+    # World events (script console): the default --kinds set.
+    OWNER_SAY = "owner_say"  # runtime.debug, channel=owner_say
+    DEBUG = "debug"  # runtime.debug, other channels
+    ERROR = "error"  # runtime.error (LSL and Luau alike)
+    # System notifications: session plumbing (session.ok, our disconnect),
+    # object/script lifecycle (update, compiled, publish, unpublish), unknown.
+    SYSTEM = "system"
+    # Call traffic: requests and responses, both directions — distinct kind
+    # per direction, same colour per role.
+    CALL = "call"  # a request WE send
+    CALL_IN = "call_in"  # a request the viewer sends us
+    RESPONSE_OK = "response_ok"  # an inbound response with result
+    RESPONSE_OUT_OK = "response_out_ok"  # an outbound response with result
+    RESPONSE_ERROR = "response_error"  # an inbound response with error
+    RESPONSE_OUT_ERROR = "response_out_error"  # an outbound response with error
+    # Protocol errors: the frame is not what the protocol says it is.
+    MALFORMED = "malformed"  # not valid JSON
+    INVALID = "invalid"  # valid JSON, not a well-formed JSON-RPC frame
+    INVALID_RESPONSE = "invalid_response"  # a response with neither result nor error
 
 
-def _use_color() -> bool:
+# All kinds tail can render; default is the console-relevant ones.
+TAIL_KINDS = tuple(k.value for k in TailKind)
+DEFAULT_TAIL_KINDS = (
+    TailKind.OWNER_SAY.value,
+    TailKind.DEBUG.value,
+    TailKind.ERROR.value,
+)
+
+# Kind -> basic-ANSI colour (16 colours only, so the terminal's own palette
+# applies and stays tweakable): the single home for all tail colour
+# decisions.
+TAIL_COLORS: dict[TailKind, str] = {
+    TailKind.OWNER_SAY: "33",  # yellow, mirrors the viewer console
+    TailKind.DEBUG: "31",  # red
+    TailKind.ERROR: "31",  # red
+    TailKind.SYSTEM: "90",  # grey: plumbing/lifecycle, not script output
+    TailKind.CALL: "36",  # cyan: calls are the interesting protocol traffic
+    TailKind.CALL_IN: "36",
+    TailKind.RESPONSE_OK: "32",  # green: success
+    TailKind.RESPONSE_OUT_OK: "32",
+    TailKind.RESPONSE_ERROR: "31",  # red: failure
+    TailKind.RESPONSE_OUT_ERROR: "31",
+    TailKind.MALFORMED: "41;97",  # white on red: protocol broken
+    TailKind.INVALID: "41;97",
+    TailKind.INVALID_RESPONSE: "41;97",
+}
+
+
+def _classify_tail_frame(direction: Direction, frame_parsed: dict | None) -> TailKind:
+    """Classify one wire frame as a tail kind.
+
+    TOTAL: every frame maps to a kind, never None. World events classify by
+    notification method (runtime.debug splits on channel=owner_say; all
+    runtime.error share one kind). Everything else classifies by JSON-RPC
+    shape plus direction: requests -> call/call_in, responses ->
+    response_ok/response_error (response_out_* for our side), other
+    notifications -> system, structurally broken frames ->
+    malformed/invalid/invalid_response.
+    """
+    if frame_parsed is None:
+        return TailKind.MALFORMED
+    method = frame_parsed.get("method")
+    has_method = isinstance(method, str)
+    has_id = "id" in frame_parsed
+    has_result = "result" in frame_parsed
+    has_error = frame_parsed.get("error") is not None
+    if has_id and not has_method:
+        # A response (either direction).
+        if has_result:
+            return TailKind.RESPONSE_OUT_OK if direction is Direction.OUT else TailKind.RESPONSE_OK
+        if has_error:
+            return TailKind.RESPONSE_OUT_ERROR if direction is Direction.OUT else TailKind.RESPONSE_ERROR
+        return TailKind.INVALID_RESPONSE
+    if not has_method:
+        return TailKind.INVALID  # JSON, but neither a request nor a response
+    if has_result or has_error:
+        return TailKind.INVALID  # a request carrying result/error: spec-illegal
+    if has_id:
+        return TailKind.CALL if direction is Direction.OUT else TailKind.CALL_IN
+    # A notification.
+    if direction is Direction.OUT:
+        return TailKind.SYSTEM  # ours: session.disconnect
+    if method == "runtime.debug":
+        params = frame_parsed.get("params") or {}
+        # Viewer-console colour split: owner_say yellow, other debug red.
+        return TailKind.OWNER_SAY if params.get("channel") == "owner_say" else TailKind.DEBUG
+    if method == "runtime.error":
+        return TailKind.ERROR
+    return TailKind.SYSTEM  # session.ok, update, compiled, publish, unpublish, unknown
+
+
+def _tail_jsonl_event(kind: TailKind, frame_raw: str, frame_parsed: dict | None) -> dict:
+    """The jsonl-mode record for a classified frame (caller adds ts)."""
+    if kind is TailKind.MALFORMED:
+        return {"kind": kind.value, "raw": frame_raw}
+    if kind in (TailKind.OWNER_SAY, TailKind.DEBUG, TailKind.ERROR):
+        return {"kind": kind.value, **(frame_parsed.get("params") or {})}
+    if kind is TailKind.SYSTEM:
+        # the kind alone no longer identifies the event: carry the method
+        return {
+            "kind": kind.value,
+            "method": frame_parsed["method"],
+            **(frame_parsed.get("params") or {}),
+        }
+    # Call traffic and invalid frames: the frame itself is the payload.
+    return {"kind": kind.value, **frame_parsed}
+
+
+def _use_color(stream: object = sys.stdout) -> bool:
     """ANSI colours only on a terminal, and never when NO_COLOR is set."""
-    return sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
+    return stream.isatty() and os.environ.get("NO_COLOR") is None
 
 
 def _paint(text: str, code: str, color: bool) -> str:
     return f"\x1b[{code}m{text}\x1b[0m" if color else text
 
 
-def _fmt_tail_line(kind: str, params: dict, color: bool = False) -> str:
-    ts = time.strftime("%H:%M:%S")
-    if kind == "runtime.debug":
-        # Viewer-console style: [HH:MM:SS] ObjectName: message
-        # Colours mirror the viewer's console: owner_say yellow, debug red.
-        code = "33" if params.get("channel") == "owner_say" else "31"
-        return _paint(
-            f"[{ts}] {params.get('object_name', '?')}: {params.get('message', '')}",
-            code, color,
+def _paint_raw_line(
+    direction: Direction, frame_raw: str, frame_parsed: dict | None, color: bool
+) -> str:
+    """A raw/trace line: timestamped [HH:MM:SS.mmm in ]/[out] marker + raw frame, coloured by kind."""
+    line = format_raw_frame(direction, frame_raw)
+    if not color:
+        return line
+    return _paint(line, TAIL_COLORS[_classify_tail_frame(direction, frame_parsed)], color)
+
+
+def _raw_frame_printer(to_stderr: bool = False):
+    """Build the on_frame callback printing raw frames (--trace / tail --raw).
+
+    Terminal-only colouring: redirected captures stay byte-identical.
+    """
+
+    def printer(direction: Direction, frame_raw: str, frame_parsed: dict | None) -> None:
+        stream = sys.stderr if to_stderr else sys.stdout
+        click.echo(
+            _paint_raw_line(direction, frame_raw, frame_parsed, color=_use_color(stream)),
+            err=to_stderr,
         )
-    if kind == "runtime.error":
+
+    return printer
+
+
+def _fmt_tail_line(
+    kind: TailKind, frame_raw: str, frame_parsed: dict | None, color: bool = False
+) -> str:
+    ts = time.strftime("%H:%M:%S")
+    params = {}
+    if frame_parsed is not None:
+        params = frame_parsed.get("params") or {}
+    if kind in (TailKind.OWNER_SAY, TailKind.DEBUG):
+        # Viewer-console style: [HH:MM:SS] ObjectName: message
+        line = f"[{ts}] {params.get('object_name', '?')}: {params.get('message', '')}"
+    elif kind is TailKind.ERROR:
         line = (
             f"[{ts}] ERR  {params.get('object_name', '?')} "
             f"line {params.get('line', 0)}: {params.get('error', params.get('message', ''))}"
         )
         for frame in (params.get("stack") or [])[1:]:
             line += f"\n       at {frame}"
-        # Luau errors are fatal to the script: white on red. item.language is
-        # unreliable (reports lsl), so detect via the lua_script stack frames.
-        is_luau = "lua_script:" in (params.get("message") or "") or any(
-            f.startswith("lua_script:") for f in (params.get("stack") or [])
+    elif kind is TailKind.SYSTEM:
+        # System notifications print just the method.
+        line = f"[{ts}] {frame_parsed['method']}"
+    elif kind in (TailKind.CALL, TailKind.CALL_IN):
+        arrow = "->" if kind is TailKind.CALL else "<-"
+        line = f"[{ts}] CALL {arrow}  {frame_parsed['method']} (id {frame_parsed.get('id')})"
+    elif kind in (TailKind.RESPONSE_OK, TailKind.RESPONSE_OUT_OK):
+        arrow = "->" if kind is TailKind.RESPONSE_OUT_OK else "<-"
+        line = f"[{ts}] RESP {arrow}  id {frame_parsed.get('id')} ok"
+    elif kind in (TailKind.RESPONSE_ERROR, TailKind.RESPONSE_OUT_ERROR):
+        arrow = "->" if kind is TailKind.RESPONSE_OUT_ERROR else "<-"
+        err = frame_parsed.get("error") or {}
+        line = (
+            f"[{ts}] RESP {arrow}  id {frame_parsed.get('id')} "
+            f"error ({err.get('code')}: {err.get('message', '')})"
         )
-        return _paint(line, "41;97" if is_luau else "31", color)
-    if kind == "object.update":
-        what = []
-        if params.get("inventory") is not None:
-            what.append("root-inventory")
-        ch = (params.get("changes") or {}).get("linked_objects") or {}
-        if ch.get("modified"):
-            what.append(f"children:{len(ch['modified'])}")
-        if params.get("linked_objects") is not None:
-            what.append("linkset")
-        if params.get("object_name") is not None:
-            what.append("name")
-        # System kinds (not produced by any script): light grey.
-        return _paint(
-            f"[{ts}] UPD  {params.get('object_id', '?')} ({', '.join(what) or '?'})",
-            "90", color,
-        )
-    if kind == "script.compiled":
-        diag = params.get("diagnostics") or []
-        extra = "; ".join(f"{d.get('level')}: {d.get('message')}" for d in diag[:3])
-        return _paint(
-            f"[{ts}] CMP  script {params.get('script_id', '?')}: "
-            f"compiled={'yes' if params.get('success') else 'NO'} running={params.get('running')}"
-            + (f" [{extra}]" if extra else ""),
-            "90", color,
-        )
-    if kind == "object.publish":
-        o = params.get("object") or {}
-        n = len(o.get("linked_objects") or [])
-        return _paint(
-            f"[{ts}] PUB  {o.get('object_name') or o.get('object_id', '?')} "
-            f"[{o.get('object_id', '?')}]"
-            + (f" ({n} linked prim(s))" if n else ""),
-            "90", color,
-        )
-    if kind == "object.unpublish":
-        reason = f" ({params['reason']})" if params.get("reason") else ""
-        return _paint(f"[{ts}] UNPUB {params.get('object_id', '?')}{reason}", "90", color)
-    return f"[{ts}] {kind} {json.dumps(params)}"
+    elif kind in (TailKind.MALFORMED, TailKind.INVALID):
+        # Wire garbage: one-line snippet of the raw frame.
+        snippet = " ".join(frame_raw.split())
+        if len(snippet) > 120:
+            snippet = snippet[:120] + "..."
+        line = f"[{ts}] BAD  {snippet}"
+    elif kind is TailKind.INVALID_RESPONSE:
+        line = f"[{ts}] BAD  response id {frame_parsed.get('id')} (no result or error)"
+    else:
+        line = f"[{ts}] {kind.value} {json.dumps(frame_parsed)}"
+    # Colour comes from TAIL_COLORS only: no per-branch colour logic here.
+    return _paint(line, TAIL_COLORS[kind], color)
 
 
 @cli.command("tail")
@@ -1060,7 +1184,7 @@ def _fmt_tail_line(kind: str, params: dict, color: bool = False) -> str:
     "--raw",
     is_flag=True,
     help="Print every wire frame of THIS connection exactly as received/sent, "
-    "[In]/[Out]-prefixed (handshake + own calls), plus ALL broadcast "
+    "[HH:MM:SS.mmm in ]/[out]-prefixed (handshake + own calls), plus ALL broadcast "
     "notifications from any source. Sibling connections' request/response pairs "
     "are NOT visible (they go only to that connection). Protocol debugging. "
     "Ignores --kinds/--jsonl/--object.",
@@ -1088,13 +1212,20 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
       --jsonl    one JSON object per line on stdout (status → stderr); agent mode
       --raw      every wire frame as received/sent; protocol debugging
 
-    Kinds (default: debug,error): debug, error, update, compiled, publish,
-    unpublish. 'compiled' events carry no object id and bypass --object.
-    --all shows every kind; system kinds render light grey.
+    Kinds (default: owner_say,debug,error): the script console (owner_say,
+    debug, error), system (session.ok, update, compiled, publish, unpublish,
+    unknown notifications, our disconnect), call traffic (call/call_in,
+    response_ok/response_error, response_out_*), and protocol errors
+    (malformed: non-JSON, invalid: JSON that is not JSON-RPC,
+    invalid_response: response without result or error). Only console kinds
+    and system's update/publish/unpublish carry an object id (--object
+    filtering); all other kinds pass it. --all shows every kind.
 
-    Colours (terminal only; NO_COLOR disables): owner_say yellow, debug red,
-    errors red (Luau errors white-on-red — fatal to the script), system
-    events light grey. Mirrors the viewer's console colouring.
+    Colours (terminal only; NO_COLOR disables; basic ANSI only, so the
+    terminal's own palette applies): owner_say yellow, debug/error red,
+    calls cyan, successful responses green, system grey, protocol errors
+    white on red. Colours are 1:1 with kind (TAIL_COLORS); --raw and --trace
+    colour every line by kind too. Mirrors the viewer's console colouring.
 
     Examples:
       slsync tail                          # watch script output of explored objects
@@ -1116,9 +1247,7 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
 
         if raw:
             # Overlays any --trace hook: with --raw, the frames go to stdout.
-            s.on_frame = lambda direction, frame_raw, _frame_parsed: click.echo(
-                format_raw_frame(direction, frame_raw)
-            )
+            s.on_frame = _raw_frame_printer(to_stderr=False)
             return s
 
         trace_hook = s.on_frame  # --trace, if given: keep it firing (stderr)
@@ -1126,41 +1255,30 @@ def tail(obj: Obj, object_ref: str | None, kinds: str, jsonl: bool, raw: bool,
         def on_frame(direction: Direction, frame_raw: str, frame_parsed: dict | None) -> None:
             if trace_hook is not None:
                 trace_hook(direction, frame_raw, frame_parsed)
-            # Only inbound JSON-RPC notifications (method present, no id);
-            # responses and viewer->client requests carry an id.
-            if direction is not Direction.IN or frame_parsed is None or "id" in frame_parsed:
+            kind = _classify_tail_frame(direction, frame_parsed)
+            if kind.value not in kind_set:
                 return
-            method = frame_parsed.get("method")
-            if not isinstance(method, str):
-                return
-            params = frame_parsed.get("params")
-            kind = None
-            if method == "runtime.debug" and "debug" in kind_set:
-                kind = "debug"
-            elif method == "runtime.error" and "error" in kind_set:
-                kind = "error"
-            elif method == "object.update" and "update" in kind_set:
-                kind = "update"
-            elif method == "script.compiled" and "compiled" in kind_set:
-                kind = "compiled"
-            elif method == "object.publish" and "publish" in kind_set:
-                kind = "publish"
-            elif method == "object.unpublish" and "unpublish" in kind_set:
-                kind = "unpublish"
-            if kind is None or params is None:
-                return
-            # compiled events carry no object id; pass them through the filter.
-            if obj_id_filter[0] and kind != "compiled":
-                if kind == "publish":  # id is nested under params["object"]
+            # Only these kinds carry an object id for --object filtering;
+            # all other kinds pass the filter.
+            oid = None
+            if kind in (TailKind.OWNER_SAY, TailKind.DEBUG, TailKind.ERROR):
+                oid = (frame_parsed.get("params") or {}).get("object_id")
+            elif kind is TailKind.SYSTEM:
+                method = frame_parsed["method"]
+                params = frame_parsed.get("params") or {}
+                if method == "object.publish":  # id is nested under params["object"]
                     oid = (params.get("object") or {}).get("object_id")
-                else:
+                elif method in ("object.update", "object.unpublish"):
                     oid = params.get("object_id")
-                if oid is not None and oid != obj_id_filter[0]:
-                    return
+            if obj_id_filter[0] and oid is not None and oid != obj_id_filter[0]:
+                return
             if jsonl:
-                click.echo(json.dumps({"ts": time.time(), "kind": kind, **params}), err=False)
+                click.echo(
+                    json.dumps({"ts": time.time(), **_tail_jsonl_event(kind, frame_raw, frame_parsed)}),
+                    err=False,
+                )
             else:
-                click.echo(_fmt_tail_line(method, params, color=_use_color()))
+                click.echo(_fmt_tail_line(kind, frame_raw, frame_parsed, color=_use_color()))
 
         s.on_frame = on_frame
         return s

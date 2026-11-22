@@ -96,15 +96,22 @@ FrameCallback = Callable[[Direction, str, dict | None], None]
 # is not valid JSON.
 
 
-def format_raw_frame(direction: Direction, frame_raw: str) -> str:
-    """One line per wire frame: ``[In] <raw>`` / ``[Out] <raw>``.
+def format_raw_frame(direction: Direction, frame_raw: str, ts: float | None = None) -> str:
+    """One line per wire frame: ``[HH:MM:SS.mmm in ] <raw>`` / ``[HH:MM:SS.mmm out] <raw>``.
 
+    The stamp is local time when slsync sent/received the frame (the same
+    wall-clock view as the viewer logs and the evidence/ wire captures); the
+    clock is ``time.time()``, so it is the same epoch source as tail's --jsonl
+    ``ts`` field — pass ``ts`` explicitly to override it (tests).
     Shared by the ``--trace`` global option (stderr, any command) and
     ``slsync tail --raw`` (stdout). The frame text is kept raw — it is valid
     JSON on the wire; do not re-serialize.
     """
-    marker = "[In]" if direction is Direction.IN else "[Out]"
-    return f"{marker} {frame_raw}"
+    if ts is None:
+        ts = time.time()
+    ms = int(ts % 1 * 1000)
+    stamp = time.strftime("%H:%M:%S", time.localtime(ts))
+    return f"[{stamp}.{ms:03d} {direction.value:<3}] {frame_raw}"
 
 
 @dataclass

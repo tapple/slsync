@@ -499,6 +499,20 @@ Options for concern 1:
   llOwnerSay/llSay channel script, `error("...")` Luau script, `]` compile-error
   script — see live-testing findings above.
 
+## Resolved: F24 timestamps in --raw/--trace logs (2026-11-22)
+
+- USER-VISIBLE CHANGE: every `--trace` / `tail --raw` line now carries a
+  local-time stamp: `[HH:MM:SS.mmm in ] <raw>` / `[HH:MM:SS.mmm out] <raw>`
+  (markers keep the `<3` column padding from the pre-timestamp format). The
+  stamp is `time.time()` at send/receive — the same epoch source as tail's
+  --jsonl `ts` field, just wall-clock formatted to match the evidence/ wire
+  captures (tools/probe_create_wire.py) and the viewer logs (local time).
+  Format lives in `session.format_raw_frame(direction, frame_raw, ts=None)`;
+  `ts` (epoch seconds) overrides the clock for the deterministic unit tests
+  (regex asserts; timezone-independent). Human `tail` lines and `--jsonl`
+  output are unchanged. Docs updated in the same change: README global flags,
+  ARCHITECTURE.md --trace rule, TASKS.md --trace line, both --help texts.
+
 ## Resolved: F21 --trace global option (2026-11-21)
 
 - Implemented: top-level `--trace` (alongside `--json`/`--timeout`) dumps every
@@ -548,9 +562,28 @@ exact JSON-RPC notification shape). Outbound frames carry their parsed dict
 for free (session.py holds it before json.dumps). `--trace tail` (human mode)
 keeps working: tail chains the trace hook into its own on_frame. The internal
 bounded `s.notifications` log (used by explore/scripts polling) is unchanged.
-Supersedes the hook names in the F21 resolved note above (which recorded the
+supersedes the hook names in the F21 resolved note above, which recorded the
 state at that time). This hook is also the base for the planned raw-frame
 terminal colouring (reuse _use_color/_paint in cli.py; files stay clean).
+
+Final design (2026-11-21, tapple): the classifier is TOTAL —
+cli._classify_tail_frame(direction, frame_parsed) -> TailKind never returns
+None; every possible wire frame maps to a kind, which is what lets tail
+--raw / --trace colour every line it prints. 13 kinds: console (owner_say,
+debug, error — Luau errors share the error kind), system (session.ok,
+update, compiled, publish, unpublish, unknown notifications, our
+disconnect — human mode prints just the method), call traffic (call/call_in,
+response_ok/response_error, response_out_ok/response_out_error — inbound and
+outbound are distinct kinds sharing a colour, per tapple), protocol errors
+(malformed, invalid, invalid_response — white on red). Colours are basic
+ANSI only (16 colours — tapple's tweakability requirement: the terminal's
+own palette applies) in TAIL_COLORS, the single colour home; the classifier
+encodes every colour-relevant distinction into the kind. Raw/trace markers
+reverted to [in ]/[out] (column-aligned, f"[{direction.value:<3}]") —
+retracts F21's [In]/[Out] normalization; --help/README/ARCHITECTURE updated
+to match. Default --kinds is owner_say,debug,error; all other kinds are
+opt-in, so the only default-output change is that Luau errors render red
+like LSL. tools/preview_palette.py renders the palette for terminal review.
 
 ## Resolved: morning checklist (after unattended night work, 2026-11-18)
 
