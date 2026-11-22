@@ -6,6 +6,41 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
 
 ## Live-testing findings (official SL viewer + Alchemy, Equestrian)
 
+- (2026-11-22 wire captures, both viewers; evidence/objects-wire-20261122T1758Z-*
+  and the renamed earlier captures) inventory-tree shapes, drift and
+  gotchas — modelled and test-pinned in src/slsync/models.py /
+  tests/test_models.py, read with tools/trace.py:
+  - `revision` (int, asset revision) is NOT in the spec: Alchemy 26.5.1
+    sends it on EVERY item (scripts and notecards); official sends no
+    revision at all (26.5.0 create-race capture and 26.5.1 object
+    captures). Viewer-version-dependent, not item-type-dependent.
+  - Script VM design (tapple 2026-11-22): subtype is the language
+    (0=LSL, 1=Luau — the spec is correct, no bug). An LSL script may
+    target any VM (lsl2/mono/luau — LSL on the Luau VM is legitimate;
+    the subtype=0+vm=luau items are exactly that); a Luau script only
+    luau. LEGACY scripts (asset data predating the Luau-era format)
+    carry no vm field at all — vm absent ⇔ legacy, on both viewers
+    (confirmed with the all-legacy "Dexter" test object on Alchemy:
+    22/22 scripts, no vm; the no-vm scripts in mixed objects are always
+    the older versions of each script). The official "all 4 script
+    types" test object closes the rule: new-viewer LSL saves carry an
+    EXPLICIT vm (lsl2/mono/luau) and Luau carries vm=luau — so absence
+    is legacy data format, not an elided default.
+  - `permissions.next_owner` (spec: required) is omitted in practice at
+    object/prim/item level, state-dependently: the same prim with the
+    same non-zero mask had it in the 17:21 Alchemy capture and not in
+    the 17:58 one (tapple wore a complex attachment in between).
+  - Avatars: while sitting on a published object the avatar appears as
+    a child prim (no next_owner); with a worn complex attachment the
+    attachment's items hang under the avatar link (full perms). On the
+    official viewer the worn complex attachment is ALSO published as
+    its own object ("Clover" the Irish Cob (Copyable), 86 items, 8 prims).
+  - Unowned (copyable) objects report owner_id = NULL UUID — for a worn
+    attachment this looks wrong, see bug-report item B9.
+- (2026-11-22, Alchemy) a worn attachment appears as a CHILD PRIM of the
+  object the avatar is sitting on (its root object id + full inventory in
+  linked_objects), and the sat-on object's next_owner masks vanish from
+  every prim without any user action — see bug-report item B8.
 - `object.item.create` post-check **systematically races** the inventory sync and
   fails with "Item was not found in updated inventory" even though the item is
   created in-world → client workaround: diff inventories with retries (~20 s).
@@ -360,6 +395,11 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 - Alchemy 26.5.1.68594, same session: three analogous pre-client failed clicks (10:24:16Z, 10:28:34Z, 10:28:37Z) but a clean single-click publish at 12:29:43Z — either flip parity happened to land right or state got reconciled; ask tapple what label 9020 showed.
 - Code pointers (both viewers): llpanelcontents.cpp onClickPublish / getState (`mPublishButton->setToggleState(server && server->isObjectPublished(...))`); floater_tools.xml `name="button publish"`, is_toggle=true, label_selected="Stop Exploring".
 - Bug-report consequence: item #4's repro step (press Explore in IDE with a client connected) can misbehave on 26.5.1 — the posted repro steps should use protocol-based exploration (object.request over the editor websocket) or note this quirk.
+
+### B9. Published attachment reports owner_id = NULL UUID (official 26.5.1 + Alchemy 26.5.1, 2026-11-22)
+- Setup: tapple's worn complex attachment ("Clover" the Irish Cob (Copyable) — Pippin's attachment) is published from the official viewer (9021).
+- Wire evidence (evidence/objects-wire-20261122T1758Z-9021-official.log): object.list returns the attachment as a published object with owner_id = 00000000-0000-0000-0000-000000000000 (NULL UUID) while tapple's owned objects in the same response carry her avatar uuid. tapple: it is her attachment — owner should be the avatar's key, not NULL.
+- Caveat: her OTHER worn attachment ("Boarish") published from Alchemy (9020) also shows NULL owner_id (evidence/objects-wire-20261122T1824Z-9020-alchemy.log) — so either both viewers share the behaviour or the two attachments differ in ownership state. OPEN: what owner_id SHOULD a worn attachment's published object carry (wearing avatar's key? original owner's key? NULL because copies have no owner?) — settle before posting.
 
 ## Decisions (tapple)
 

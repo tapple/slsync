@@ -18,58 +18,114 @@ import pytest
 from pydantic import ValidationError
 
 from slsync.models import (
-    ItemType,
     Item,
+    ItemType,
     ItemPermFlags,
     ItemPermissions,
+    Object,
+    Prim,
     ScriptLanguage,
     ScriptVM,
 )
 
 EVIDENCE_DIR = Path(__file__).resolve().parent.parent / "evidence"
-FRAME = re.compile(r"^\[\d\d:\d\d:\d\d\.\d\d\d (?:in|out)\] (.*)$")
+# Canonical --trace / tail --raw frame line (session.format_raw_frame):
+# "[HH:MM:SS.mmm in ] <raw>" / "[HH:MM:SS.mmm out] <raw>" (direction
+# left-padded to 3 chars). All evidence/*.log wire captures use this.
+FRAME = re.compile(r"^\[\d\d:\d\d:\d\d\.\d\d\d (?:in |out)\] (.*)$")
 
-# What the captures actually show on every item (drift pin).
-FULL_ITEM_FIELDS = frozenset(
+def _captured_prims() -> list[dict]:
+    prims: list[dict] = []
+    for frame in _frames():
+
+        def walk(o):
+            if isinstance(o, dict):
+                if {"link_id", "link_name", "inventory"} <= o.keys():
+                    prims.append(o)
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+
+        walk(frame)
+    return prims
+
+
+# Drift pins. Invariant form, not exact-set: the captures span viewer
+# versions whose field sets differ (see models.py "Observed viewer
+# drift"): Alchemy 26.5.1 adds `revision` to every item, official 26.5.0
+# has the plain 10-field spec set.
+ITEM_CORE_FIELDS = frozenset(
+    ("item_id", "name", "type", "description", "permissions", "creator_id")
+)
+ITEM_KNOWN_FIELDS = ITEM_CORE_FIELDS | frozenset(
+    ("subtype", "vm", "running", "faulted", "revision")
+)
+OBJECT_REQUIRED_FIELDS = frozenset(
     (
-        "item_id",
-        "name",
-        "type",
-        "description",
-        "subtype",
-        "vm",
-        "running",
-        "faulted",
+        "object_id",
+        "object_name",
+        "object_description",
+        "region",
+        "owner_id",
         "permissions",
-        "creator_id",
+        "can_save_back",
     )
 )
+OBJECT_KNOWN_FIELDS = OBJECT_REQUIRED_FIELDS | frozenset(("inventory", "linked_objects"))
+PRIM_REQUIRED_FIELDS = frozenset(
+    ("link_id", "link_number", "link_name", "link_description", "permissions")
+)
+PRIM_KNOWN_FIELDS = PRIM_REQUIRED_FIELDS | frozenset(("inventory",))
 
 
-def _captured_items() -> list[dict]:
-    items: list[dict] = []
+def _frames():
     for path in sorted(EVIDENCE_DIR.glob("*.log")):
         for line in path.read_text().splitlines():
             m = FRAME.match(line.strip())
             if not m:
                 continue
             try:
-                frame = json.loads(m.group(1))
+                yield json.loads(m.group(1))
             except json.JSONDecodeError:
                 continue
 
-            def walk(o):
-                if isinstance(o, dict):
-                    if {"item_id", "name", "type"} <= o.keys():
-                        items.append(o)
-                    for v in o.values():
-                        walk(v)
-                elif isinstance(o, list):
-                    for v in o:
-                        walk(v)
 
-            walk(frame)
+def _captured_items() -> list[dict]:
+    items: list[dict] = []
+    for frame in _frames():
+
+        def walk(o):
+            if isinstance(o, dict):
+                if {"item_id", "name", "type"} <= o.keys():
+                    items.append(o)
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+
+        walk(frame)
     return items
+
+
+def _captured_objects() -> list[dict]:
+    objects: list[dict] = []
+    for frame in _frames():
+
+        def walk(o):
+            if isinstance(o, dict):
+                if {"object_id", "object_name", "inventory"} <= o.keys():
+                    objects.append(o)
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+
+        walk(frame)
+    return objects
 
 
 # ---------------------------------------------------------------- evidence
@@ -86,17 +142,49 @@ def test_evidence_pins_wire_shape():
     items = _captured_items()
     assert items
     for it in items:
-        assert frozenset(it) == FULL_ITEM_FIELDS, f"wire shape drift: {sorted(it)}"
-        assert set(it["permissions"]) == {"owner", "next_owner"}
-    # Observed reality (the spec marks these optional; the viewer sends
-    # them in every capture so far):
-    assert all(it.get("creator_id") for it in items)
-    # The viewer sends the wiki PERM_ALL mask (0x7FFFFFFF) in practice;
-    # boundary=KEEP must retain it exactly:
-    assert any(it["permissions"]["owner"] == 0x7FFFFFFF for it in items)
-    full = next(it for it in items if it["permissions"]["owner"] == 0x7FFFFFFF)
-    parsed = Item.model_validate(full)
-    assert parsed.permissions.owner.value == 0x7FFFFFFF
+        keys = frozenset(it)
+        assert ITEM_CORE_FIELDS <= keys, f"missing core fields: {sorted(ITEM_CORE_FIELDS - keys)}"
+        assert keys <= ITEM_KNOWN_FIELDS, f"unknown fields: {sorted(keys - ITEM_KNOWN_FIELDS)}"
+        assert "owner" in it["permissions"]  # owner mask never omitted
+    # Pinned viewer drift: Alchemy sends `revision` on every item, while
+    # official 26.5.0 items carry the plain spec set (no revision):
+    assert any("revision" in it for it in items)
+    no_revision = [frozenset(it) for it in items if "revision" not in it]
+    assert no_revision and all(s <= ITEM_KNOWN_FIELDS - {"revision"} for s in no_revision)
+
+
+def test_evidence_objects_validate():
+    objects = _captured_objects()
+    assert objects, "no objects found in evidence/*.log"
+    for o in objects:
+        keys = frozenset(o)
+        assert OBJECT_REQUIRED_FIELDS <= keys, f"missing: {sorted(OBJECT_REQUIRED_FIELDS - keys)}"
+        assert keys <= OBJECT_KNOWN_FIELDS, f"unknown: {sorted(keys - OBJECT_KNOWN_FIELDS)}"
+        obj = Object.model_validate(o)
+        assert obj.inventory, "captured object has an empty inventory?"
+        # wire-honest: None iff not transmitted
+        assert (obj.linked_objects is None) == ("linked_objects" not in o)
+    # The wiki PERM_ALL mask (0x7FFFFFFF) appears on at least one object
+    # in the captures (boundary=KEEP retains it exactly):
+    assert any(o["permissions"]["owner"] == 0x7FFFFFFF for o in objects)
+
+
+def test_evidence_prims_validate():
+    prims = _captured_prims()
+    assert prims, "no linked prims found in evidence/*.log"
+    for p in prims:
+        keys = frozenset(p)
+        assert PRIM_REQUIRED_FIELDS <= keys, f"missing: {sorted(PRIM_REQUIRED_FIELDS - keys)}"
+        assert keys <= PRIM_KNOWN_FIELDS, f"unknown: {sorted(keys - PRIM_KNOWN_FIELDS)}"
+        assert "owner" in p["permissions"]
+    parsed = [Prim.model_validate(p) for p in prims]
+    assert all(pr.inventory is not None for pr in parsed)
+    assert all(pr.link_description is not None for pr in parsed)
+    # Pinned drift: the viewer omits permissions.next_owner on at least
+    # one prim (the owner's avatar link in the Alchemy capture):
+    assert any(
+        "permissions" in p and "next_owner" not in p["permissions"] for p in prims
+    )
 
 
 # ----------------------------------------------------------------- unit
@@ -192,6 +280,9 @@ def test_perm_flags():
     assert ItemPermFlags.COPY not in p.owner
     assert p.next_owner.value == 0
     assert p.model_dump(mode="json") == {"owner": 0x82000, "next_owner": 0}
+    # observed on the wire: next_owner omitted (avatar link, Alchemy):
+    only_owner = ItemPermissions.model_validate({"owner": 0x4000})
+    assert only_owner.next_owner is None
 
 
 def test_perm_flags_keep_unknown_bits():
@@ -201,6 +292,22 @@ def test_perm_flags_keep_unknown_bits():
     assert p.owner == ItemPermFlags(0x7FFFFFFF)
     # plain Flag: members do NOT compare equal to ints
     assert p.owner != 0x7FFFFFFF
+
+
+def test_revision_field():
+    base = {
+        "item_id": "AAAA1111-2222-3333-4444-555566667777",
+        "name": "x",
+        "type": "notecard",
+        "description": "",
+        "permissions": {"owner": 0, "next_owner": 0},
+        "creator_id": "AAAA1111-2222-3333-4444-555566667778",
+    }
+    assert Item.model_validate(base).revision is None  # official 26.5.0 shape
+    with_rev = Item.model_validate({**base, "revision": 42})
+    assert with_rev.revision == 42
+    with pytest.raises(ValidationError):
+        Item.model_validate({**base, "revision": "forty-two"})
 
 
 def test_extra_fields_retained():
@@ -231,3 +338,38 @@ def test_required_fields():
         bad = {k: v for k, v in full.items() if k != missing}
         with pytest.raises(ValidationError):
             Item.model_validate(bad)
+
+
+def test_prim_synthetic():
+    # Real prims are pinned by test_evidence_prims_validate; this
+    # exercises the field handling and the error path.
+    full = {
+        "link_id": "88888888-8888-8888-8888-888888888888",
+        "link_number": 2,
+        "link_name": "child",
+        "link_description": "",
+        "permissions": {"owner": 0xE000, "next_owner": 0},
+        "inventory": [
+            {
+                "item_id": "88888888-8888-8888-8888-888888888889",
+                "name": "s",
+                "type": "script",
+                "description": "",
+                "subtype": 0,
+                "vm": "lsl2",
+                "running": True,
+                "faulted": False,
+                "permissions": {"owner": 0, "next_owner": 0},
+                "creator_id": "88888888-8888-8888-8888-88888888888A",
+            }
+        ],
+    }
+    prim = Prim.model_validate(full)
+    assert prim.link_number == 2
+    assert prim.inventory[0].item_id == uuid.UUID("88888888-8888-8888-8888-888888888889")
+    assert prim.permissions.owner.value == 0xE000
+    # observed on every captured prim: link_description and permissions
+    # are required (unlike the spec's optionality):
+    bare = {k: v for k, v in full.items() if k not in ("link_description", "permissions")}
+    with pytest.raises(ValidationError):
+        Prim.model_validate(bare)

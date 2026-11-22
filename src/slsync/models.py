@@ -18,6 +18,13 @@ Item — one inventory item of a prim:
   4. asset contents are NEVER here — content is object.content.get, a
      different primitive. (The viewer never transmits asset_id either.)
 
+Prim / Object — the inventory-tree wrappers (spec LinkedObject /
+PublishedObject): an Object is a published linkset root; each Prim and
+the Object itself carries its own name, permissions (same two-mask
+shape as item permissions — ObjectPermissions is an alias of
+ItemPermissions) and an inventory of Item; Object adds region, owner,
+can_save_back and the list of child prims.
+
 Strictness policy — strict on what the spec requires (required fields,
 enum values, UUID shapes), lenient where the protocol is open:
   - extra="allow": a viewer release that adds a field must not break us;
@@ -37,6 +44,28 @@ a possibly-empty description; verified across evidence/*.log), so this
 model REQUIRES them — an omission is treated as a protocol violation
 (poll failure). Revise to optional if a viewer is ever seen omitting
 them.
+
+Observed viewer drift (evidence/*.log, pinned by tests):
+  - `revision` (int, asset revision) is NOT in the spec: Alchemy 26.5.1
+    sends it on every item (scripts AND notecards); official 26.5.1
+    sends no revision at all. Viewer-version-dependent, not
+    item-type-dependent. Modelled as optional.
+  - `next_owner` (item and object/prim permissions): the spec marks it
+    required, but the viewer omits it in practice — object-level, prim
+    level, item level — and state-dependently (the same prim with the
+    same non-zero mask carried next_owner in one Alchemy capture and not
+    in the next, with tapple's attachment operation in between). None
+    means "not transmitted", not "zero permissions".
+  - Script VM design (tapple 2026-11-22): `subtype` is the language
+    (0=LSL, 1=Luau — the spec is correct). An LSL script may target any
+    VM (lsl2/mono/luau — LSL on the Luau VM is legitimate); a Luau
+    script targets luau only. LEGACY scripts (asset data predating the
+    Luau-era format) carry no vm field at all: vm absent ⇔ legacy
+    carry no vm field at all: vm absent ⇔ legacy
+    (confirmed cross-viewer with the all-legacy "Dexter" test object,
+    and the official "all 4 script types" test object shows explicit
+    vm=lsl2/mono/luau for new LSL saves and vm=luau for Luau — absence
+    is legacy, not elided-default).
 
 Wire -> model: UUIDs parse from hyphenated strings; perm masks parse
 from ints. model_dump() returns UUID/enum/flag objects;
@@ -58,7 +87,10 @@ __all__ = [
     "ScriptVM",
     "ItemPermFlags",
     "ItemPermissions",
+    "ObjectPermissions",
     "Item",
+    "Prim",
+    "Object",
 ]
 
 
@@ -70,8 +102,10 @@ class ItemType(str, Enum):
 
 
 class ScriptLanguage(IntEnum):
-    """Scripts only: the wire field `subtype` — language, from
-    II_FLAGS_SUBTYPE_MASK per spec (0=LSL, 1=Luau)."""
+    """Scripts only: the wire field `subtype` — the language: 0=LSL,
+    1=Luau. An LSL script may carry vm lsl2/mono/luau (LSL on the Luau
+    VM is legitimate); a Luau script carries vm=luau only; legacy
+    scripts (pre-Luau data format) carry no vm at all."""
 
     LSL = 0
     LUAU = 1
@@ -104,11 +138,71 @@ class ItemPermFlags(Flag, boundary=KEEP):
 
 
 class ItemPermissions(BaseModel):
-    """Spec ItemPermissions: only owner and next_owner are transmitted."""
+    """Spec ItemPermissions: owner and next_owner masks.
+
+    The spec marks both required, but the viewer omits next_owner in
+    practice (object/prim/item level, state-dependently — see module
+    docstring). None means "not transmitted", not "zero permissions".
+    """
 
     model_config = ConfigDict(extra="allow")
     owner: ItemPermFlags
-    next_owner: ItemPermFlags
+    next_owner: ItemPermFlags | None = None
+
+
+# The spec declares a separate ObjectPermissions interface with the
+# identical two-mask shape; the PERM_* bits are the same constants for
+# objects and items, so one model serves both.
+ObjectPermissions = ItemPermissions
+
+
+class Prim(BaseModel):
+    """A linked (child) prim within a linkset (spec LinkedObject).
+
+    Carries its own permissions mask and inventory. link_number is the
+    SL link number (root=1, children >= 2). Observed (Alchemy linkset
+    capture, 11 prims): link_description (usually "") and permissions
+    are transmitted on every prim, so both are required; note that
+    permissions.next_owner can be absent (see ItemPermissions). Avatar
+    links appear as child prims (the owner's avatar while sitting on the
+    object; with a worn complex attachment the attachment's items hang
+    under the avatar link, which carries full perms).
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    link_id: uuid.UUID
+    link_number: int
+    link_name: str
+    link_description: str
+    permissions: ObjectPermissions
+    inventory: list[Item]
+
+
+class Object(BaseModel):
+    """Root of a linkset, as published by the viewer (spec PublishedObject).
+
+    The fetch/invalidation unit for the engine: object.list returns full
+    Objects and every read primitive addresses items inside them.
+    object_description/region/owner_id/permissions/can_save_back are
+    REQUIRED although the spec marks them optional — every object in
+    evidence/*.log transmits all of them (same policy as Item; revise
+    if a viewer is ever seen omitting one). owner_id is the NULL UUID
+    on unowned (copyable) objects. linked_objects is observed ABSENT on
+    a childless object and present on a linkset, so it stays optional.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    object_id: uuid.UUID
+    object_name: str
+    object_description: str
+    region: str
+    owner_id: uuid.UUID
+    permissions: ObjectPermissions
+    can_save_back: bool
+    inventory: list[Item]
+    linked_objects: list[Prim] | None = None
 
 
 class Item(BaseModel):
@@ -128,9 +222,12 @@ class Item(BaseModel):
     name: str
     type: ItemType
     description: str
-    subtype: ScriptLanguage | None = None  # scripts only: language
-    vm: ScriptVM | None = None  # scripts only: lsl2|mono|luau
+    subtype: ScriptLanguage | None = None  # scripts only: language (LSL=0, Luau=1)
+    vm: ScriptVM | None = None  # scripts only; absent ⇔ legacy (pre-Luau data format)
     running: bool | None = None  # scripts only
     faulted: bool | None = None  # scripts only: runtime fault (crashed)
     permissions: ItemPermissions
     creator_id: uuid.UUID
+    # Not in the spec: Alchemy 26.5.1 sends it on every item (asset
+    # revision); official 26.5.0 does not — see module docstring.
+    revision: int | None = None
