@@ -125,3 +125,50 @@ def test_render_object_contains_items():
     assert "Tavatar Plugin" in text
     assert "Bone Script" in text
     assert "child prim: Bone" in text
+
+
+def test_perm_field():
+    assert O.perm_field(None) == "-"
+    assert O.perm_field({}) == "-"
+    full = 0x80000 | 0x4000 | 0x8000 | 0x2000  # move|modify|copy|transfer
+    assert O.perm_field({"owner": full, "next_owner": 0x8000}) == "O:MMCT N:  C "
+    assert O.perm_field({"owner": 0, "next_owner": 0}) == "O:     N:    "
+
+
+def test_ls_table():
+    lines = O.ls_table(OBJECTS).splitlines()
+    assert lines[0].startswith("perms: O/N =")
+    assert lines[1].startswith("NAME")
+    assert "OBJECT Avatar" in lines[2]
+    assert "region: Test Region" in lines[3]
+    assert any("Tavatar Plugin" in l and "running" in l for l in lines)
+    assert any("Notes" in l and "notecard" in l for l in lines)
+    assert any(l.startswith("PRIM   Bone") for l in lines)
+    assert any("Bone Script" in l and "stopped" in l for l in lines)
+
+
+def test_ls_table_scripts_only():
+    s = O.ls_table(OBJECTS, scripts_only=True)
+    assert "Notes" not in s
+    assert "Tavatar Plugin" in s and "Bone Script" in s
+
+
+def test_scripts_only_view_copies_trees():
+    v = O.scripts_only_view(OBJECTS)
+    assert [it["name"] for it in v[0]["inventory"]] == ["Tavatar Plugin"]
+    assert [it["name"] for it in v[0]["linked_objects"][0]["inventory"]] == ["Bone Script"]
+    assert [it["name"] for it in v[1]["inventory"]] == []
+    # input trees untouched
+    assert [it["name"] for it in OBJECTS[0]["inventory"]] == ["Tavatar Plugin", "Notes"]
+
+
+def test_trim_to_prim():
+    root = O.find_object(OBJECTS, ROOT_ID)
+    t = O.trim_to_prim(root, O.find_prim(root, None))
+    assert len(t["inventory"]) == 2
+    assert "linked_objects" not in t
+    c = O.trim_to_prim(root, O.find_prim(root, "Bone"))
+    assert c["inventory"] == []
+    assert [lo["link_id"] for lo in c["linked_objects"]] == [CHILD_ID]
+    # input tree untouched
+    assert len(OBJECTS[0]["inventory"]) == 2

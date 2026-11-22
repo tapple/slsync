@@ -203,6 +203,135 @@ def _find_prim_anywhere(objects: list[dict], prim_ref: str) -> tuple[dict, dict]
 
 # ------------------------------------------------------------------ display
 
+# Permission display for `ls`. The editor server transmits ONLY the owner
+# and next-owner masks (object.list / object.publish payloads carry no
+# base/group/everyone categories), so those cannot be shown. The four flag
+# columns follow the viewer's permissions panel (Move/Modify/Copy/Transfer;
+# see LLPermissions in the viewer and the wiki's llGetInventoryPermMask
+# page). Bit values: PERM_MOVE 0x80000, PERM_MODIFY 0x4000, PERM_COPY
+# 0x8000, PERM_TRANSFER 0x2000.
+LS_PERM_BITS = (
+    ("M", 0x80000),  # move
+    ("M", 0x4000),   # modify
+    ("C", 0x8000),   # copy
+    ("T", 0x2000),   # transfer
+)
+
+LS_PERMS_LEGEND = (
+    "perms: O/N = owner/next-owner masks; columns = move modify copy transfer "
+    "(blank = not granted)"
+)
+
+NULL_UUID = "00000000-0000-0000-0000-000000000000"
+
+
+def _perm_token(mask: int) -> str:
+    return "".join(letter if mask & bit else " " for letter, bit in LS_PERM_BITS)
+
+
+def perm_field(perms: dict | None) -> str:
+    """Render a permissions dict as 'O:<4> N:<4>' ('-' when absent)."""
+    if not perms:
+        return "-"
+    return f"O:{_perm_token(perms.get('owner') or 0)} N:{_perm_token(perms.get('next_owner') or 0)}"
+
+
+def _item_row(indent: str, it: dict) -> tuple[str, str, str, str, str]:
+    """(name, type, vm, state, perms) table row for one inventory item."""
+    if it.get("type") == "script":
+        vm = it.get("vm") or "?"
+        state = "FAULTED" if it.get("faulted") else ("running" if it.get("running") else "stopped")
+    else:
+        vm = "-"
+        state = "-"
+    return (
+        indent + it.get("name", "?"),
+        it.get("type", "?"),
+        vm,
+        state,
+        perm_field(it.get("permissions")),
+    )
+
+
+def ls_table(objs: list[dict], scripts_only: bool = False) -> str:
+    """Unix-style table for `ls` over explored objects.
+
+    Columns: name, type, vm, running state (scripts), owner/next-owner
+    permission masks. Object and prim section headers carry their own
+    permission fields plus (for objects) a region/owner/save-back detail
+    line. Item ids are not shown (use --json); names are the addressing form.
+    """
+    rows: list[str | tuple[str, str, str, str, str]] = []
+
+    def items_of(container: dict) -> list[dict]:
+        its = list(container.get("inventory", []))
+        if scripts_only:
+            its = [it for it in its if it.get("type") == "script"]
+        return its
+
+    for o in objs:
+        rows.append(f"OBJECT {o.get('object_name', '?')}   {perm_field(o.get('permissions'))}".rstrip())
+        detail = []
+        if o.get("region"):
+            detail.append(f"region: {o['region']}")
+        owner = o.get("owner_id")
+        if owner and owner != NULL_UUID:
+            detail.append(f"owner: {owner}")
+        if o.get("can_save_back") is not None:
+            detail.append(f"save-back: {'yes' if o['can_save_back'] else 'no'}")
+        if detail:
+            rows.append("   " + "  ".join(detail))
+        for it in items_of(o):
+            rows.append(_item_row("  ", it))
+        for lo in o.get("linked_objects") or []:
+            rows.append(
+                f"PRIM   {lo.get('link_name', '?')}   {perm_field(lo.get('permissions'))}".rstrip()
+            )
+            for it in items_of(lo):
+                rows.append(_item_row("    ", it))
+
+    data = [r for r in rows if isinstance(r, tuple)]
+    widths = [max((len(r[i]) for r in data), default=0) for i in range(5)]
+    lines = [
+        LS_PERMS_LEGEND,
+        "  ".join(h.ljust(w) for h, w in zip(("NAME", "TYPE", "VM", "STATE", "PERMS"), widths)).rstrip(),
+    ]
+    for r in rows:
+        if isinstance(r, tuple):
+            lines.append("  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip())
+        else:
+            lines.append(r)
+    return "\n".join(lines)
+
+
+def scripts_only_view(objs: list[dict]) -> list[dict]:
+    """Copy of the object trees with non-script items removed (--json --scripts)."""
+    out = []
+    for o in objs:
+        o2 = dict(o)
+        o2["inventory"] = [it for it in o.get("inventory", []) if it.get("type") == "script"]
+        o2["linked_objects"] = [
+            {**lo, "inventory": [it for it in lo.get("inventory", []) if it.get("type") == "script"]}
+            for lo in o.get("linked_objects") or []
+        ]
+        out.append(o2)
+    return out
+
+
+def trim_to_prim(obj: dict, prim: dict) -> dict:
+    """Object tree reduced to one prim: the root keeps its inventory and no
+    children; a child keeps only its linked_objects entry and an empty
+    root inventory."""
+    out = {k: v for k, v in obj.items() if k not in ("inventory", "linked_objects")}
+    if prim["id"] == obj["object_id"]:
+        out["inventory"] = list(obj.get("inventory", []))
+    else:
+        out["inventory"] = []
+        out["linked_objects"] = [
+            lo for lo in obj.get("linked_objects") or [] if lo["link_id"] == prim["id"]
+        ]
+    return out
+
 
 def item_line(item: dict, indent: str = "  ") -> str:
     bits = [item.get("name", "?")]

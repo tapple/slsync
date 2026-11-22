@@ -260,23 +260,46 @@ def probe(obj: Obj) -> None:
 # ------------------------------------------------------------------- objects
 
 
-@cli.group("objects")
-def objects_group() -> None:
-    """Manage explored in-world objects (linksets)."""
-
-
-@objects_group.command("list")
+@cli.command("ls")
+@click.argument("ref", required=False)
+@click.option(
+    "--scripts",
+    is_flag=True,
+    help="Show only script items (inventory filter; replaces the old 'scripts list').",
+)
 @click.pass_obj
-def objects_list(obj: Obj) -> None:
-    """List currently explored objects and their inventories."""
+def ls(obj: Obj, ref: str | None, scripts: bool) -> None:
+    """List explored objects and their inventories (unix-style table).
+
+    REF (optional, exact UUID or name) narrows the view: an object shows
+    that object only (was 'objects show'); an object[/child] path shows
+    one prim's inventory (was 'items list'). Columns: name, type, vm,
+    running state (scripts), and owner/next-owner permission masks
+    (move/modify/copy/transfer — the editor server transmits no other
+    permission categories). --scripts restricts items to scripts. Item
+    ids are in the --json output; names are the addressing form.
+    """
 
     async def run() -> list[dict]:
         async with _session(obj) as s:
-            return await O.fetch_published(s, timeout=obj["timeout"])
+            objs = await O.fetch_published(s, timeout=obj["timeout"])
+            if ref is None:
+                return objs
+            try:
+                return [O.find_object(objs, ref)]
+            except O.AddressError:
+                pass
+            try:
+                parent, prim = _resolve_prim_or_die(objs, ref)
+                return [O.trim_to_prim(parent, prim)]
+            except click.ClickException as e:
+                raise click.ClickException(
+                    f"{ref!r} matches no explored object or prim ({e.message})"
+                ) from e
 
     objs = _execute(obj, run)
     if obj["json"]:
-        _emit_json(objs)
+        _emit_json(O.scripts_only_view(objs) if scripts else objs)
         return
     if not objs:
         click.echo(
@@ -284,10 +307,7 @@ def objects_list(obj: Obj) -> None:
             "or 'Explore in IDE' in the viewer."
         )
         return
-    for i, o in enumerate(objs):
-        if i:
-            click.echo()
-        click.echo(O.render_object(o))
+    click.echo(O.ls_table(objs, scripts_only=scripts))
 
 
 @cli.command("publish")
@@ -364,27 +384,6 @@ def unpublish(obj: Obj, object_ref: str) -> None:
         click.echo(f"unpublished {p.get('object_id', object_ref)}")
     else:
         click.echo(f"{object_ref} is not (or no longer) explored")
-
-
-@objects_group.command("show")
-@click.argument("object_ref")
-@click.pass_obj
-def objects_show(obj: Obj, object_ref: str) -> None:
-    """Show one explored object's full tree (by UUID or name)."""
-
-    async def run() -> dict:
-        async with _session(obj) as s:
-            objs = await O.fetch_published(s, timeout=obj["timeout"])
-            try:
-                return O.find_object(objs, object_ref)
-            except O.AddressError as e:
-                raise click.ClickException(str(e)) from e
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(O.render_object(p))
 
 
 @cli.command("mv")
@@ -500,36 +499,6 @@ def setperms(obj: Obj, ref: str, next_owner: int) -> None:
 
 
 # --------------------------------------------------------------------- items
-
-
-@cli.group("items")
-def items_group() -> None:
-    """Manage inventory items (scripts and notecards).
-
-    Item addresses: <item>, <prim>:<item>, <object>/<item>,
-    <object>/<child>/<item> — each segment a UUID or name.
-    """
-
-
-@items_group.command("list")
-@click.argument("prim_ref")
-@click.pass_obj
-def items_list(obj: Obj, prim_ref: str) -> None:
-    """List the scripts and notecards in a prim."""
-
-    async def run() -> dict:
-        async with _session(obj) as s:
-            objs = await O.fetch_published(s, timeout=obj["timeout"])
-            _, prim = _resolve_prim_or_die(objs, prim_ref)
-            return prim
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(f"{p['name']} [{p['id']}]")
-    for it in p["inventory"]:
-        click.echo(O.item_line(it))
 
 
 @cli.command("rm")
@@ -871,32 +840,6 @@ async def _save_with_verify(s: ViewerSession, prim_id: str, item_id: str, params
 
 
 # ------------------------------------------------------------------- scripts
-
-
-@cli.group("scripts")
-def scripts_group() -> None:
-    """Start, stop, and reset scripts in explored objects."""
-
-
-@scripts_group.command("list")
-@click.pass_obj
-def scripts_list(obj: Obj) -> None:
-    """List scripts the viewer currently tracks (live-sync subscriptions)."""
-
-    async def run() -> dict:
-        async with _session(obj) as s:
-            return await s.call("script.list", timeout=obj["timeout"])
-
-    p = _execute(obj, run)
-    if obj["json"]:
-        _emit_json(p)
-        return
-    click.echo(f"temp dir: {p.get('temp_dir')}")
-    ids = p.get("script_ids") or []
-    if not ids:
-        click.echo("no subscribed scripts")
-    for sid in ids:
-        click.echo(f"  {sid}")
 
 
 def _set_running_cmd(obj: Obj, item_ref: str, running: bool, wait_update: bool) -> None:
