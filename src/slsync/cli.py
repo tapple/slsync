@@ -106,8 +106,48 @@ def _resolve_prim_or_item_or_die(objs: list[dict], address: str) -> tuple[str, d
 # --------------------------------------------------------------------- group
 
 
+class SectionedHelpGroup(click.Group):
+    """click group that lists --help commands in labelled logical sections
+    (F23: 'Group commands logically in --help') instead of one alphabetical
+    block. Commands missing from every section still appear, under 'Other'.
+    """
+
+    SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+        ("Inspect", ("ls", "status", "probe")),
+        ("Transfer", ("get", "put")),
+        ("Edit", ("mv", "rm", "setperms", "describe")),
+        ("Lifecycle", ("publish", "unpublish", "start", "stop", "reset")),
+        ("Stream", ("tail",)),
+        ("Viewer", ("commands",)),
+    )
+
+    def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
+        for title, names in self.SECTIONS:
+            rows: list[tuple[str, tuple[str, str]]] = []
+            for name in names:
+                cmd = self.get_command(ctx, name)
+                if cmd is None or cmd.hidden:
+                    continue
+                rows.append((name, cmd))
+            if rows:
+                limit = max(formatter.width - 6 - max(len(n) for n, _ in rows), 10)
+                with formatter.section(title):
+                    formatter.write_dl([(n, c.get_short_help_str(limit)) for n, c in rows])
+        # Defensive: commands not listed in any section above must stay visible.
+        known = {n for _, names in self.SECTIONS for n in names}
+        extra = [
+            (name, cmd)
+            for name in self.list_commands(ctx)
+            if name not in known and (cmd := self.get_command(ctx, name)) is not None and not cmd.hidden
+        ]
+        if extra:
+            limit = max(formatter.width - 6 - max(len(n) for n, _ in extra), 10)
+            with formatter.section("Other"):
+                formatter.write_dl([(n, c.get_short_help_str(limit)) for n, c in extra])
+
+
 @click.group(
-    name="slsync", context_settings={"help_option_names": ["-h", "--help"]}
+    name="slsync", cls=SectionedHelpGroup, context_settings={"help_option_names": ["-h", "--help"]}
 )
 @click.option(
     "--url",

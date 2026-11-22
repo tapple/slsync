@@ -106,6 +106,21 @@ def test_put_stdin_dash_passes_argument_validation():
     assert result.exit_code != 0  # no viewer at that URL
 
 
+def test_top_level_help_is_sectioned():
+    # F23: commands are grouped logically in --help.
+    result = CliRunner().invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    for section in ("Inspect:", "Transfer:", "Edit:", "Lifecycle:", "Stream:", "Viewer:"):
+        assert section in result.output, section
+    order = [result.output.index(s) for s in
+             ("Inspect:", "Transfer:", "Edit:", "Lifecycle:", "Stream:", "Viewer:")]
+    assert order == sorted(order)
+    for cmd in ("ls", "status", "probe", "get", "put", "mv", "rm", "setperms",
+                "describe", "publish", "unpublish", "start", "stop", "reset",
+                "tail", "commands"):
+        assert f"\n  {cmd} " in result.output or f"  {cmd}\n" in result.output, cmd
+
+
 def test_top_level_help_documents_trace():
     result = CliRunner().invoke(cli, ["--help"])
     assert result.exit_code == 0
