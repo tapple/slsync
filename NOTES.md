@@ -6,6 +6,81 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
 
 ## Live-testing findings (official SL viewer + Alchemy, Equestrian)
 
+- (2026-11-26, both viewers, Equestrian; UNATTENDED agent run while tapple was
+  asleep — the slwatch live test T1–T5. Saves were driven over the editor WS
+  via slsync `put`/`mv`/`rm`, which use the same viewer save path as the
+  in-world editor (viewer→sim asset save); in-world UI saves were NOT
+  exercised. Evidence: evidence/slwatch-wire-20261126T0130Z-9020-alchemy.log +
+  -9021-official.log (full --trace frames), evidence/slwatch-snapshots/ (per-step
+  item JSON + content sha256 + run logs). Scratch objects: two fresh empty
+  2-prim "Object"s, one per viewer (Tapple Gao on 9020, PippinGao on 9021 —
+  DIFFERENT objects, so the cross-viewer-save variant was N/A). All scratch
+  items deleted afterwards; both objects back to empty.)
+  - **T1 (does `object.update` fire on a content-only save): YES on BOTH
+    viewers.** An update arrived within ~1–2 s of every successfully processed
+    change — script content save, notecard content save, notecard rename,
+    script add, script delete. The sim bumps the prim's inventory serial for
+    external-editor (WS) saves; the viewer's reconcile (llpublishedobjectmgr
+    serial dedup at ~L1217) then emits. Official: even a NO-OP re-save
+    (byte-identical content) fires an update. Alchemy: a save whose local
+    compile is REJECTED (B11) reaches neither the sim nor an update (no
+    serial bump, no revision bump).
+  - **T2 (does Alchemy `revision` move exactly on content saves): the field is
+    an asset-WRITE sequence shared across ALL of a prim's items — per-prim or
+    per-object (indistinguishable here; every write all night was on the root
+    prim, whose child stayed empty) — not a per-item save counter.** Each item's value = the sequence number of its
+    LAST asset write. The night's values form one consecutive sequence: note
+    created #1, target #2, probe #3, min #4, min2 #5, note's first content
+    save #6, note's second save #7, added created #8, lua created #9 — and
+    each item KEEPS its own value in later frames while unrelated items
+    consume the next numbers. Observed writes: item create, successful content
+    save (one sequence number each). NO bump: rename, compile-rejected saves
+    (B11), running-state toggles of scripts the sim never actually ran (min/
+    min2 flipped running twice each; rev did not move). Whether a SUCCESSFUL
+    start/stop write bumps it is UNRESOLVED — no script that actually ran had
+    a revision to watch (LSL doesn't run on this grid; the one running Luau
+    script's rev was its creation write). → slwatch decision table: closer to
+    the "clean" row than "noisy", but not provably clean (running-state
+    writes untested) ⇒ `revisionFastPath` LEFT OFF per the handoff's gate. The
+    equality-skip (stored rev == wire rev ⇒ skip re-fetch) is sound regardless:
+    the sequence is monotonic per item; a differing rev only ever costs one
+    confirmatory re-fetch + text-compare.
+  - **T3 (item_id stable across a–e): PASS on both viewers.** Same item_id
+    across content saves, rename (name changes, id + content unchanged), add,
+    delete. The item_id identity key holds.
+  - **T4 anomalies:** (a) delete can emit a transient "resurrection" update —
+    official delete window frame order: [without item] → [WITH item, stale,
+    run=False] → [without item]; a client applying full inventory replacement
+    must be idempotent by id (slwatch is; a single stale frame could flip a
+    removed item back to present until the next frame). (b) `runtime.debug`
+    owner_say "Hello, Avatar!" arrives attributed to the explored object with
+    NULL item_id + empty name (region-level greeting — both scratch objects'
+    child prims verified empty; Equestrian is a Linden test region; source
+    not identified). (c) see B12 (a broadcast send FAILED on official).
+  - Official items still transmit NO `revision` field (re-confirmed 2026-11-26
+    across all frames); Alchemy transmits it on every item — matches the
+    2026-11-22 finding.
+  - ENVIRONMENT (likely grid-side, not a viewer bug): LSL scripts saved via WS
+    do NOT run on this grid — item created as lsl2 (description records
+    "lsl2 script") but wire `vm` settles to mono; the sim briefly marks new
+    scripts running at create, then stops them; `start` dispatches but running
+    stays false; zero `runtime.debug` output from them. Luau scripts DO run
+    (`compiled: yes` on save on BOTH viewers; print output arrived via
+    `runtime.debug` channel owner_say on both). Consequence: any in-world probe
+    script on this grid must be Luau, and this grid's SLuau has NO `task`
+    global (my `task.wait` faulted: "attempt to index nil with 'wait'").
+  - **T5 (asset key vs item_id, the two-id curiosity): NOT RUN** — needs a
+    RUNNING probe script; LSL doesn't run (above) and I did not find the
+    SLuau inventory-enumeration API in the night. Now academic for slwatch
+    (item_id stable + the revision counter answers the change question); left
+    open as curiosity.
+  - **slwatch consequences applied (handoff decision table):** T1 yes on both →
+    the app's premise holds (watch `object.update`, re-fetch affected items).
+    Official: no revision ⇒ re-fetch + text-compare on every update (the
+    store's existing behaviour). Alchemy: T2 = shared asset-WRITE sequence
+    (see T2 bullet above) ⇒ `revisionFastPath` LEFT at its default (off) per the
+    handoff's gate — the equality-skip logic is sound either way; flipping is
+    tapple's call (see Open questions).
 - (2026-11-22 wire captures, both viewers; evidence/objects-wire-20261122T1758Z-*
   and the renamed earlier captures) inventory-tree shapes, drift and
   gotchas — modelled and test-pinned in src/slsync/models.py /
@@ -458,6 +533,20 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 - **Impact refinement (2026-11-24 — tapple posted a refined version as report item 10).** Bind: the server address comes from the setting `ExternalWebsocketSyncLocal` — settings.xml default `1` (true) ⇒ binds 127.0.0.1 only (llwebsocketmgr.cpp: `listen("127.0.0.1")` vs `listen(port)` for all interfaces). So by default only LOCAL clients can connect: any local program, or JavaScript running in a browser tab on that machine (an https page cannot open a `ws://` connection at all — mixed content — so the browser vector is non-https pages / local files). Post-handshake such a client acts as the logged-in avatar with the full editor API: read any explored notecard with NO permission at all (`object.content.get`), read script source where the avatar has copy+modify, call `object.request` to start exploring ANY object the avatar can modify (no in-world click needed), then save/create/delete/modify its scripts+notecards (modify perm), and run viewer commands with no documented per-object permission: `viewer.teleport` (moves the avatar), `viewer.camera.focus`, `viewer.script.reset_all`, `viewer.script.recompile_all`, `viewer.object.save_back_to_contents` (`command.execute`). Accurate impact statement: any local client (e.g. a malicious script on a page viewed on the machine) can read/alter the avatar's own modifiable in-world content and even teleport the avatar — NOT "any prim" (permission-gated) and NOT LAN-wide by default.
 - Suggested report: for Linden (official) — the challenge file name embeds the challenge secret, making the handshake challenge bypassable by any client that can reach the port (local by default; the check is then purely decorative). Alchemy's object_publish fork already uses a random file name for exactly this reason. Severity: medium (full editor API + viewer commands against the logged-in avatar's modifiable objects from any local client).
 
+### B11. Alchemy: LSL script saves via the editor WS ALWAYS fail local compile ("Syntax error") — even `default { }` (Alchemy Test 26.5.1.68594, 2026-11-26)
+- Repro: `slsync put` of ANY LSL script over `object.content.save` (even a 3-line `default { }`; default vm, `--vm lsl2`, or re-saves) → response `compiled: no` with `ERROR line N: Syntax error` (N ≈ an opening-brace / late line, not the real culprit). Notecard saves unaffected. Luau saves on the SAME viewer compile cleanly (`compiled: yes`). The official viewer (26.5.1.44155260796) uploads the identical content with no such error (its save path uploads raw content to the region; the sim reports compile — see below).
+- Downstream effects (wire-observed, 2026-11-26): the rejected save produces NO inventory-serial bump → no `object.update`, no `revision` bump; the item keeps `vm: mono` on the wire despite `vm: lsl2` requested at create (the item `description` still records "lsl2 script" from creation); the scripts never run (see live-testing findings 2026-11-26, ENVIRONMENT).
+- Open item (read-back ambiguity): `object.content.get` after a rejected save returns the sent text — cannot distinguish viewer-local cache from the sim asset; the wire revision suggests the asset was never written.
+- Not the preprocessor: `ALScriptPreprocEnabled` defaults false and is unset in tapple's config; `ALPreprocessor::wanted()` is No for plain directive-free LSL, so the text goes up as written. The failure is in Alchemy's workspace compile step itself.
+- Source paths (2026-11-26 read): Alchemy saveScript (NewAlchemy/indra/newview/llscripteditorws.cpp ~L1824) → ALScriptWorkspace::save (local compile + envelope) — Alchemy-only pipeline. Official saveScript (viewer/indra/newview/llscripteditorws.cpp ~L1696) → `LLScriptAssetUpload` to the region's UpdateScriptTask capability, sim-side compile verdict — no local compile.
+- Suggested report: for Alchemy (Rye) — LSL (mono/lsl2) compile path in the 26.5.1.68594 test build rejects all LSL sources with a spurious "Syntax error"; Luau path works. Possibly a broken/missing LSL builtin load in the workspace (cf. ALLSLOptimizer "needs the builtins loaded").
+
+### B12. Viewer WS server drops a notification: "script_editor_server failed to send message: A payload contained invalid data" (official 26.5.1, 2026-11-26)
+- Official viewer log (SecondLife.log, 2026-11-26T00:16:57Z, libwebsockets warning from LLWebsocketMgr::sendMessageTo, indra/corehttp/llwebsocketmgr.cpp:545): while my capture client was connected, at least one broadcast notification FAILED to send to a client with that message. The frame never reached the affected client (my 9021 --trace capture is missing whatever it was; the sibling persistent tail's output was in a terminal I could not read unattended).
+- Suspect payloads in the window: the multi-line `runtime.error` of a faulting Luau script (stack traces) and the phantom `runtime.debug` owner_say "Hello, Avatar!" frame (NULL item id). If a payload carries non-UTF-8 bytes (e.g. legacy script print output), a libwebsockets text send fails and the notification is silently dropped for that client — the other clients still receive it (broadcast is per-client).
+- OPEN: identify the offending frame — needs one attended session: re-trigger (or watch the log next time it fires) with all tails capturing to FILES, then diff who received what.
+- Suggested report: for Linden — editor-server notification send can fail ("payload contained invalid data"); identify the frame and sanitize (or explicitly drop) so one bad payload cannot lose notifications per-client.
+
 ## Decisions (tapple)
 
 1. **No live-sync** — tapple works in batches; object-explorer scope is right.
@@ -512,6 +601,27 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 2. ✅ RESOLVED 2026-11-19 (A/B): empty `agent_name` is Alchemy-specific, not
    luau-region-related — see bug note B2.
 3. ✅ ANSWERED 2026-11-18: see "Planned use cases" below.
+4. (2026-11-26, from the unattended slwatch live test — see live-testing
+   findings + B11/B12 above):
+   - B11 (Alchemy LSL compile failure) — post to Alchemy/Rye? (draft ready in
+     Viewer bug report notes).
+   - B12 (WS send failure) — needs one attended session to identify the frame
+     (re-run with all tails capturing to files).
+   - slwatch's `revisionFastPath`: evidence is in (the Alchemy `revision` is a
+     per-prim asset-WRITE sequence shared across all of a prim's items; observed
+     writes: create + successful content save; NO bump on rename, compile-rejected
+     saves, or running toggles of never-run scripts; a successful start/stop
+     write is untested). I left the default OFF per the handoff's gate; the
+     equality-skip is sound regardless, so flipping it only saves re-fetches —
+     your call.
+   - In-world UI save path: I tested the external-editor (WS) save path only —
+     `slsync put` goes through the same viewer save code as the in-world
+     script/notecard editor, but an in-world edit was never exercised. Optional
+     5-minute confirmation: edit a notecard in-world while a `slsync tail`
+     runs; expect an `object.update` (T1 said the sim bumps the serial for
+     external saves; in-world should be the same or stronger).
+   - Standing decision (2026-11-24, still open): commit the slwatch tree?
+     (It gained tools/ui-check.mjs + a `playwright` devDep + ui-shots/ overnight; see slwatch/HANDOFF.md.)
 
 ## Planned use cases (tapple, 2026-11-18)
 

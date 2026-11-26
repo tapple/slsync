@@ -1,0 +1,24 @@
+=== 9021 T-seq start Thu Nov 26 12:02:15 AM UTC 2026
+[00:02:18] snapshot 00-baseline done
+--- a: script content change (slwatch-min v1 -> v2)
+updated: item f5f685b6-23f3-052f-7551-a03dd039749e
+warning: viewer did not confirm compilation; verified by read-back
+[00:03:57] snapshot 10-after-a done
+--- b: notecard content change (slwatch-note v1 -> v2)
+updated: item 2843d87e-c975-4bda-edb0-b2632953ab99
+[00:04:21] snapshot 20-after-b done
+--- c: notecard RENAME (slwatch-note -> slwatch-note2)
+dispatched (confirmation arrives via object.update): {'item_id': '2843d87e-c975-4bda-edb0-b2632953ab99', 'prim_id': 'addf9b89-b494-2547-5e67-e8d714cec6b5', 'success': True}
+[00:04:44] snapshot 30-after-c done
+--- d: ADD script slwatch-added
+created+updated: item d2e99b19-1f40-9bc2-8311-c4ab1cc9f3d7
+warning: viewer did not confirm compilation; verified by read-back
+[00:06:24] snapshot 40-after-d done
+--- e: DELETE script slwatch-added
+deleted d2e99b19-1f40-9bc2-8311-c4ab1cc9f3d7
+[00:06:47] snapshot 50-after-e done
+--- f: NO-OP re-save of slwatch-min (byte-identical content)
+updated: item f5f685b6-23f3-052f-7551-a03dd039749e
+warning: viewer did not confirm compilation; verified by read-back
+[00:08:26] snapshot 60-after-f done
+=== 9021 T-seq end Thu Nov 26 12:08:26 AM UTC 2026

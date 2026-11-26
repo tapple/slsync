@@ -1,0 +1,31 @@
+=== 9020 T-seq start Thu Nov 26 12:23:22 AM UTC 2026
+[00:23:24] snapshot 00-baseline done
+--- a: script content change (slwatch-target v1 -> v2; Alchemy compile fails locally)
+updated: item 314c5001-0282-eb24-6bbf-35550a265a44
+  compiled: no
+  ERROR line 5: Syntax error
+[00:23:48] snapshot 10-after-a done
+--- b: notecard content change (slwatch-note v1 -> v2)
+updated: item d9e7b58e-86d3-5942-cdc5-7456162c84eb
+[00:24:11] snapshot 20-after-b done
+--- c: notecard RENAME (slwatch-note -> slwatch-note2)
+dispatched (confirmation arrives via object.update): {'item_id': 'd9e7b58e-86d3-5942-cdc5-7456162c84eb', 'prim_id': '182fd284-dbb0-0696-9aa5-9fdfcd553361', 'success': True}
+[00:24:34] snapshot 30-after-c done
+--- d: ADD script slwatch-added (LSL)
+created+updated: item 2d5b9bd3-9789-4875-16f6-f0d7b6004be3
+  compiled: no
+  ERROR line 5: Syntax error
+[00:25:00] snapshot 40-after-d done
+--- e: DELETE script slwatch-added
+deleted 2d5b9bd3-9789-4875-16f6-f0d7b6004be3
+[00:25:25] snapshot 50-after-e done
+--- f: NO-OP re-save of slwatch-target (byte-identical v2 content)
+updated: item 314c5001-0282-eb24-6bbf-35550a265a44
+  compiled: no
+  ERROR line 5: Syntax error
+[00:25:50] snapshot 60-after-f done
+--- g: LUAU script control (slwatch-lua create; does the Luau path compile?)
+created+updated: item e3755208-c121-ed71-1476-6581aae002ca
+  compiled: yes
+[00:26:17] snapshot 70-after-g done
+=== 9020 T-seq end Thu Nov 26 12:26:17 AM UTC 2026

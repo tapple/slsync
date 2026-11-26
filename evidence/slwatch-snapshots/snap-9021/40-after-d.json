@@ -1,0 +1,85 @@
+[
+  {
+    "can_save_back": false,
+    "inventory": [
+      {
+        "creator_id": "79f70eef-cb35-42a9-bfcb-3ae85acd0331",
+        "description": "2026-11-26 00:59:59 lsl2 script",
+        "faulted": false,
+        "item_id": "15b0a206-fdcb-81f5-0528-03cdd8b84fe3",
+        "name": "slwatch-probe",
+        "permissions": {
+          "next_owner": 532480,
+          "owner": 2147483647
+        },
+        "running": false,
+        "subtype": 0,
+        "type": "script",
+        "vm": "mono"
+      },
+      {
+        "creator_id": "79f70eef-cb35-42a9-bfcb-3ae85acd0331",
+        "description": "2026-11-26 00:48:55 note card",
+        "item_id": "2843d87e-c975-4bda-edb0-b2632953ab99",
+        "name": "slwatch-note2",
+        "permissions": {
+          "next_owner": 581632,
+          "owner": 2147483647
+        },
+        "type": "notecard"
+      },
+      {
+        "creator_id": "79f70eef-cb35-42a9-bfcb-3ae85acd0331",
+        "description": "2026-11-26 00:47:38 lsl2 script",
+        "faulted": false,
+        "item_id": "f5f685b6-23f3-052f-7551-a03dd039749e",
+        "name": "slwatch-min",
+        "permissions": {
+          "next_owner": 532480,
+          "owner": 2147483647
+        },
+        "running": false,
+        "subtype": 0,
+        "type": "script",
+        "vm": "mono"
+      },
+      {
+        "creator_id": "79f70eef-cb35-42a9-bfcb-3ae85acd0331",
+        "description": "2026-11-26 01:04:44 lsl2 script",
+        "faulted": false,
+        "item_id": "d2e99b19-1f40-9bc2-8311-c4ab1cc9f3d7",
+        "name": "slwatch-added",
+        "permissions": {
+          "next_owner": 532480,
+          "owner": 2147483647
+        },
+        "running": false,
+        "subtype": 0,
+        "type": "script",
+        "vm": "mono"
+      }
+    ],
+    "linked_objects": [
+      {
+        "inventory": [],
+        "link_description": "",
+        "link_id": "ab286108-52df-ded6-c314-5e55e3e08dbe",
+        "link_name": "Object",
+        "link_number": 2,
+        "permissions": {
+          "next_owner": 532480,
+          "owner": 2147483647
+        }
+      }
+    ],
+    "object_description": "",
+    "object_id": "addf9b89-b494-2547-5e67-e8d714cec6b5",
+    "object_name": "Object",
+    "owner_id": "79f70eef-cb35-42a9-bfcb-3ae85acd0331",
+    "permissions": {
+      "next_owner": 532480,
+      "owner": 2147483647
+    },
+    "region": "Equestrian"
+  }
+]
