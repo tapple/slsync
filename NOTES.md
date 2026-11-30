@@ -51,13 +51,26 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
   - **`-32003 Insufficient permissions` is predictable from the wire and is
     terminal.** `object.content.get` on a script requires PERM_COPY *and*
     PERM_MODIFY; the item's `permissions.owner` mask is transmitted on every
-    item, so a client can skip the call. Measured on the Shetland object:
-    24/24 scripts missing `PERM_MODIFY` (mask `0x88000`) answered `-32003`,
-    2/2 with both bits (mask `0x7fffffff`) answered OK — perfect correlation,
-    no counterexample. An owner can NEVER gain permissions (tapple: that would
-    be a security hole; the exploits that allowed it were patched years ago),
-    so the verdict is final for the item's lifetime. Notecards need no
-    permission at all and stay readable.
+    item, so a client can skip the call. **SCRIPTS ONLY — notecards drift.**
+    Full matrix from tapple's permission-test objects, both viewers, 42
+    scripts, all four cells, ZERO counterexamples:
+
+    | `PERM_MODIFY` | `PERM_COPY` | Alchemy | official |
+    |---|---|---|---|
+    | yes | yes | OK (3) | OK (6) |
+    | no | yes | -32003 (2) | -32003 (26) |
+    | yes | no | -32003 (3) | -32003 (3) |
+    | no | no | -32003 (2) | -32003 (2) |
+
+    NOTECARDS: the spec ("notecards require no permission at all") is wrong,
+    AND the mask does not predict the answer — a notecard with
+    `mod=true copy=false` is **DENIED by Alchemy (2/2) but read by the
+    official viewer (3/3)**, while `mod=false copy=false` is OK on both.
+    So notecard readability must not be predicted from the mask; attempt it
+    and treat a returned -32003 as terminal (different message: "Insufficient
+    permissions to read asset"). An owner can NEVER gain permissions (tapple:
+    only the person who gave you the asset can set them; the exploits that
+    allowed it were patched years ago), so a terminal verdict is final.
   - **Name-only notecards (no asset attached) answer `-32602 Invalid params:
     Asset not found`** — re-confirmed on tapple's `IMA:Quad,Canine,WolfR,
     WolfSpirit` card; matches the 2026-11-26 note. slwatch now records these
