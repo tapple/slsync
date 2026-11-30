@@ -68,7 +68,11 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
     official viewer (3/3)**, while `mod=false copy=false` is OK on both.
     So notecard readability must not be predicted from the mask; attempt it
     and treat a returned -32003 as terminal (different message: "Insufficient
-    permissions to read asset"). An owner can NEVER gain permissions (tapple:
+    permissions to read asset"). **The official viewer reading those no-copy
+    notecards is a BUG, not drift** (tapple, already reported) — re-test
+    notecards once it is fixed, since they may then become mask-predictable
+    like scripts. Alchemy's own rule is not a clean predicate either:
+    `mod=false copy=false` is OK there while `mod=true copy=false` is denied. An owner can NEVER gain permissions (tapple:
     only the person who gave you the asset can set them; the exploits that
     allowed it were patched years ago), so a terminal verdict is final.
   - **Name-only notecards (no asset attached) answer `-32602 Invalid params:
