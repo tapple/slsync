@@ -6,6 +6,206 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
 
 ## Live-testing findings (official SL viewer + Alchemy, Equestrian)
 
+- (2026-11-30; tapple's wolf object on Alchemy :9020 — slwatch fetch-cost
+  session, evidence/slwatch-timing-20261130T2020Z-9020-alchemy-{before,after}.log)
+  - **Alchemy `revision` is PRECISE per item; the 2026-11-26 "noisy" label was
+    wrong.** It is a per-PRIM asset-write sequence in which each item carries
+    the number of its OWN last write. Object: 178 items in one prim holding
+    revisions 180..362 — a contiguous block, zero duplicates, two gaps = one
+    number per item CREATE plus one per save (which is why the numbers are
+    ~360 and not ~6: the counter is per prim, not per item). One notecard save
+    moved exactly ONE item's revision: a revision-equality fast path queued 2
+    fetches out of 178 (the 2nd was an unrelated failed item, always retried).
+    ⇒ slwatch flipped `revisionFastPath` to default ON (its ticket 01).
+    Still untested: whether a successful script start/stop bumps it.
+  - **A notecard save on Alchemy sends `object.update` and NOTHING else.**
+    A catch-all handler logged every notification type the store did not
+    consume: ZERO unhandled types arrived across a full session (baseline +
+    saves). So `script.compiled` really is script-only, and a hypothetical
+    `notecard.changed` frame from Rye would be new information rather than
+    something already on the wire.
+  - **`object.content.get` is SLOW and concurrent fetches queue somewhere.**
+    178-item baseline: 126 s, p50 64 ms but max 11.2 s (`AR menu 2.10.25.luau`,
+    167 KB). Concurrency does NOT help and LOSES content: 12 scripts serial
+    53.8 s / 0 failures / 690810 bytes; concurrency 4 → 49.7 s, 3 failures,
+    424662 bytes; concurrency 8 → 46.9 s, 6 failures, 316627 bytes. Every
+    failure was `-32001 Asset fetch timed out` and at concurrency 8 the p50 was
+    30074 ms — i.e. requests waited on a queue until the viewer's own 30 s
+    asset-fetch timeout fired. WHERE the queue lives is unidentified (viewer
+    asset queue vs sim vs asset server — invisible from the WS; tapple: Rye has
+    read the websocket code and deemed it terrible), so any bulk-pull tool on
+    this wire (slsync `tools/pull-inventory.py`) should stay SERIAL.
+    `-32001` is transient — a later retry can succeed.
+  - **Official viewer (26.5.1, no `revision` field at all): confirmed the field
+    is optional.** A live session on tapple's Shetland object (86 items, 25 of
+    them `-32003 Insufficient permissions` no-copy scripts) baselined cleanly
+    and a notecard save was detected by text-compare — first fetch, +1 ms.
+    With no revision every item in the updated prim must be re-fetched (85
+    queued per save), but the coalescing pump kept the queue ≤ item count and
+    two saves cost two sweeps, not a multiple.
+  - **The viewers publish an object as publish → unpublish → publish.** A
+    client that starts fetching on the first `object.publish` keeps calling
+    `object.content.get` for items its store has already dropped: measured ~80
+    wasted calls on the official viewer. slwatch now abandons queue entries
+    whose item left the store.
+  - **`-32003 Insufficient permissions` is predictable from the wire and is
+    terminal.** `object.content.get` on a script requires PERM_COPY *and*
+    PERM_MODIFY; the item's `permissions.owner` mask is transmitted on every
+    item, so a client can skip the call. Measured on the Shetland object:
+    24/24 scripts missing `PERM_MODIFY` (mask `0x88000`) answered `-32003`,
+    2/2 with both bits (mask `0x7fffffff`) answered OK — perfect correlation,
+    no counterexample. An owner can NEVER gain permissions (tapple: that would
+    be a security hole; the exploits that allowed it were patched years ago),
+    so the verdict is final for the item's lifetime. Notecards need no
+    permission at all and stay readable.
+  - **Name-only notecards (no asset attached) answer `-32602 Invalid params:
+    Asset not found`** — re-confirmed on tapple's `IMA:Quad,Canine,WolfR,
+    WolfSpirit` card; matches the 2026-11-26 note. slwatch now records these
+    as empty content instead of an error (an error meant the item was
+    re-fetched on EVERY save, since a failed fetch is never revision-skipped).
+
+- (2026-11-27; tapple, re: the three published updater objects on Alchemy :9020)
+  - **Editor WS inventory exposes only the two textual asset types.** tapple:
+    the pet objects also hold animations, sounds, and some wearable prims, but
+    the editor WS deals only in scripts and notecards. Observed: all three
+    published updaters' `object.list` inventories contain exactly script +
+    notecard items and nothing else. Inventory-based tools (`get`,
+    `tools/pull-inventory.py`) can therefore never see or move non-textual
+    assets.
+
+- (2026-11-26 afternoon; tapple's USER-INITIATED in-world script saves,
+  both viewers — re-check of the "did I ever see script.compiled from
+  official?" question)
+  - **CONFIRMED: official never emits `script.compiled`** — tapple
+    re-checked her own tail on official during the user-initiated saves: 0
+    script.compiled (the 2026-11-26 morning matrix stands). Source of the
+    original memory (tapple's own diagnosis): she had TWO Alchemy tails open
+    (both 9020 — the Nov-22 `--kinds` tail + the 07:36 `--all`; NO 9021
+    tail was running — process table ~16:35 local) and had one of the
+    Alchemy tails in mind as "the official one".
+  - The paired slwatch `--trace` capture (both viewers, ~16:30 local) caught
+    handshake + session.ok ONLY — the in-world "Explore in IDE" click did
+    NOT publish (button UI bug, B7 desync class; a connected client WAS
+    present, so B1's precondition was satisfied; also check the multi-root
+    disable — F3). Zero object.* traffic. Not archived to evidence/.
+  - **FOLLOW-UP TEST (tapple, same afternoon): a script edit on an
+    UNPUBLISHED object in Alchemy → NO script.compiled** (she had never
+    tried an unpublished-object edit before). So Alchemy's emission appears
+    tied to publication state. Refines the morning mechanism note: the
+    notifyAll has no FEATURE gating (any challenge-verified client receives
+    it) but the frame is not generated for non-published objects — the
+    exact code gate is unconfirmed (the `published &&` guard in sendCompiled
+    was documented against the object.update re-fetch; resolving it needs a
+    source read of the ALScriptWorkspace path). Question CLOSED (tapple: no
+    reruns needed).
+
+- (2026-11-26 morning, both viewers, Equestrian; ATTENDED session with tapple
+  — slwatch follow-through: her Firefox 403, B11/B12 re-tests, default scripts)
+  - **NEW VIEWER BEHAVIOUR (both viewers): the editor WS refuses browser
+    connections.** Any non-empty `Origin` header on the upgrade → HTTP 403
+    "Forbidden". Official 26.5.1.44155260796 (Server: WebSocket++/0.8.2): the
+    check is NEW — absent from the local source checkout (26.5.0-era
+    llwebsocketmgr.cpp has no origin logic); the binary logs
+    `onValidate ... refused a connection from origin null`. Alchemy
+    26.5.1.68594 (Server: Boost.Beast): in-tree and deliberate —
+    llwebsocketmgr.cpp onRequest: "refused a connection from a web page"
+    (LL_WARNS_ONCE); the editor-server source comment says "Only a program on
+    this machine gets this far, since the server refuses a browser's page
+    (acceptOrigin)"; base rule llwebsocketmgr.h:264 `acceptOrigin(origin) {
+    return origin.empty(); }` (VIRTUAL — Alchemy could allow origins by
+    override; a 5-line change + config in the Alchemy tree). Browsers always
+    send Origin on a WS upgrade (file:// → "null") ⇒ a browser can NEVER
+    connect to the editor WS directly on either viewer. Consequences:
+    slwatch ships a 127.0.0.1-only any-origin pass-through proxy (slwatch
+    tools/ws-proxy.mjs, `npm run proxy -- --viewer ws://127.0.0.1:9020`:
+    browser → :9030 → viewer; frames verbatim; one upstream conn per tab;
+    the challenge PASTE PANEL is unchanged — the file must still be cat'd).
+    slsync is unaffected (node `ws` sends no Origin). B10's practical impact
+    is LOWER than reported: a browser reaching the viewer is now behind two
+    independent gates (the challenge AND the Origin policy); hosted pages
+    (e.g. GitHub Pages) are out for the same reason — slwatch is a
+    local-file app. 26.5.1's check is deliberate security but worth telling
+    Linden about (it silently breaks browser-based local clients; ask for an
+    opt-out).
+  - **The "Hello, Avatar!" NULL-item frames are SOLVED (closes T4(b)): they
+    are the SIM-SEEDED DEFAULT SCRIPTS running once on every script create**
+    (tapple: "a public chat message sent by the default script every time a
+    new script is created, including when you object.create a new script to
+    immediately overwrite it with the script you actually meant to send. ... 
+    the script is added by the simulator/server. it does not exist in the
+    viewer"). Read back today from two in-world-created default scripts
+    (tapple's): LSL default = the classic template —
+    `default { state_entry() { llSay(0, "Hello, Avatar!"); }  touch_start(integer total_number) { llSay(0, "Touched."); } }`
+    (PUBLIC-channel chat — does NOT arrive over the editor WS, consistent
+    with the 2026-11-19 channel finding); Luau default =
+    `function LLEvents.touch_start(detected) { ll.Say(0, "Touched.") }` +
+    `local function main() { print("Hello, Avatar!") }` + `main()` (Luau
+    print DOES arrive: `runtime.debug` channel `owner_say`, NULL item_id,
+    empty name, `language: "lsl"` [unreliable per 2026-11-19], the containing
+    object's ids). So EVERY script create — in-world or via item create —
+    seeds a default that greets once before the real content lands.
+  - **LSL RUNS on this grid when saved via the IN-WORLD editor** (tapple's
+    LSL owner_say test script, saved in-world, showed running=True on the
+    wire; its `reset` re-fired state_entry and the owner_say frame arrived).
+    The overnight "LSL does not run" ENVIRONMENT finding was for WS-saved
+    scripts (vm settles to mono, sim stops them) — the run-state appears
+    SAVE-PATH-DEPENDENT; left OPEN.
+  - `\xhh` IS a valid SLuau escape (slua fork Ast/src/Lexer.cpp fixupString
+    `case 'x'`: exactly 2 hex digits → that raw byte; tests/Parser.test.cpp
+    pins "\xFO"/"\xF"/"\x" as parse errors; documented at
+    luau.org/syntax/#string-literals). The overnight agent's reading of the
+    lexer (only a/b/f/n/r/t/v via unescape()) was a misread of a partial view.
+  - Official viewer popup "script failed to upload" (seen after the
+    `default { }` WS save) = a sim-side error/overload signal, NOT a
+    compile-failure verdict (tapple: she usually teleports to a different sim
+    when she sees it). The grid was flaky all morning (recurring sim
+    capability HTTP timeouts in both viewers' logs) — treat saves that hit
+    this as inconclusive.
+  - slsync `put` now accepts `.lua` as Luau (tapple's CLI simplification had
+    dropped `slsync item create`; `.lua` used to infer as notecard — which
+    is how this morning's first official probe silently became a notecard)
+    and the inventory-name extension strip is removesuffix-based (fixes a
+    pre-existing trailing-dot bug: "foo.luau" used to become item "foo.").
+    96 unit tests pass; live-verified (created real Luau script items;
+    implicit-name re-run updates the existing item).
+  - **NEW VIEWER DRIFT (tapple's in-world save test): Alchemy's IN-WORLD
+    script-save path broadcasts `script.compiled` INSTEAD of `object.update`.**
+    Full matrix, wire-verified (attenuated + unattended captures today and
+    overnight):
+      official 26.5.1 : WS save → object.update (12 overnight); in-world save
+                        → object.update (21 today, incl. tapple's 09:21Z); 0
+                        script.compiled ever.
+      alchemy 26.5.1  : WS save → object.update only (0 script.compiled
+                        overnight); in-world script save → script.compiled
+                        ONLY (3 today: 09:13:28Z / 09:19:18Z / 09:19:50Z —
+                        each exactly at its logPreparedUpload lsltext line),
+                        no object.update; in-world NOTECARD save →
+                        object.update as usual (09:12:23Z save → update 09:12:24Z).
+    Mechanism (NewAlchemy llscripteditorws.cpp sendCompiled ~L2464, fired by
+    ALScriptWorkspace's onCompiled — the same local-compile pipeline B11
+    accused): after compiling it re-fetches the prim's inventory "so that
+    the object.update that follows says so" — but only `if (published && prim
+    && result.success && !mPublishedObjectManager.hasInventoryRequestStart(
+    prim->getID()))`. The in-world save flow issues its OWN inventory sync,
+    so the guard trips and the refetch — and the update — never happens. The
+    code's comment promises an update its own guard suppresses (bug or
+    oversight in Alchemy). script.compiled payload (off-spec): {item_id,
+    object_id, prim_id, script_id, success, diagnostics[], running}, no id
+    (notification); script_id is the SUBSCRIPTION id (buildScriptSubscriptionId
+    — stable across saves of the same item: 3 frames, 1 value), NOT the asset
+    key (the two-id model still has no wire evidence). Sent via notifyAll —
+    NO feature gating (any challenge-verified client receives it). slwatch
+    workaround (built + tested 2026-11-26): consume script.compiled as "may
+    have changed" → re-fetch + text-compare, plus one 8 s re-confirm (the sim
+    upload can lag the viewer's local compile — this grid's lsltext uploads
+    were timing out every 30 s all morning). Suggested report (Rye): in-world
+    script saves suppress the object.update the code's own comment says
+    follows; a client watching object.update only (per the spec) misses
+    in-world script content changes on Alchemy.
+  - B12 status update: today's attended in-world saves (notecard on both
+    viewers; scripts on both — the 09:12–09:19Z window) produced ZERO new
+    "failed to send" warnings on either viewer — the frame that failed last
+    night is still unidentified.
 - (2026-11-26, both viewers, Equestrian; UNATTENDED agent run while tapple was
   asleep — the slwatch live test T1–T5. Saves were driven over the editor WS
   via slsync `put`/`mv`/`rm`, which use the same viewer save path as the
@@ -533,7 +733,19 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 - **Impact refinement (2026-11-24 — tapple posted a refined version as report item 10).** Bind: the server address comes from the setting `ExternalWebsocketSyncLocal` — settings.xml default `1` (true) ⇒ binds 127.0.0.1 only (llwebsocketmgr.cpp: `listen("127.0.0.1")` vs `listen(port)` for all interfaces). So by default only LOCAL clients can connect: any local program, or JavaScript running in a browser tab on that machine (an https page cannot open a `ws://` connection at all — mixed content — so the browser vector is non-https pages / local files). Post-handshake such a client acts as the logged-in avatar with the full editor API: read any explored notecard with NO permission at all (`object.content.get`), read script source where the avatar has copy+modify, call `object.request` to start exploring ANY object the avatar can modify (no in-world click needed), then save/create/delete/modify its scripts+notecards (modify perm), and run viewer commands with no documented per-object permission: `viewer.teleport` (moves the avatar), `viewer.camera.focus`, `viewer.script.reset_all`, `viewer.script.recompile_all`, `viewer.object.save_back_to_contents` (`command.execute`). Accurate impact statement: any local client (e.g. a malicious script on a page viewed on the machine) can read/alter the avatar's own modifiable in-world content and even teleport the avatar — NOT "any prim" (permission-gated) and NOT LAN-wide by default.
 - Suggested report: for Linden (official) — the challenge file name embeds the challenge secret, making the handshake challenge bypassable by any client that can reach the port (local by default; the check is then purely decorative). Alchemy's object_publish fork already uses a random file name for exactly this reason. Severity: medium (full editor API + viewer commands against the logged-in avatar's modifiable objects from any local client).
 
-### B11. Alchemy: LSL script saves via the editor WS ALWAYS fail local compile ("Syntax error") — even `default { }` (Alchemy Test 26.5.1.68594, 2026-11-26)
+### B11. Alchemy: LSL script saves via the editor WS ALWAYS fail local compile ("Syntax error") — even `default { }` (Alchemy Test 26.5.1.68594, 2026-11-26) — **REFUTED 2026-11-26 (attended)**
+- **REFUTED (tapple, 2026-11-26 morning): `default { }` is NOT valid LSL** —
+  "states must have at least 1 event handler"; the compiler grammar agrees
+  (NewAlchemy indra/lscript/lscript_compile/indra.y: `state_body :
+  event | event state_body` — ≥1 event required). A definitely-valid LSL
+  script (default-template shape, `state_entry { llOwnerSay(...) }`) saved
+  over the SAME Alchemy WS now returns `compiled: yes` — Alchemy's LSL
+  compile path is NOT broken. The overnight agent (unfamiliar with LSL) tested
+  invalid scripts and misread the CORRECT syntax rejections as a viewer bug.
+  Do not post the suggested report below. The `default { }` check via the
+  OFFICIAL WS was inconclusive (sim returned an upload failure — tapple's
+  "script failed to upload" popup — a sim-side error/overload signal on this
+  flaky grid, not a compile verdict).
 - Repro: `slsync put` of ANY LSL script over `object.content.save` (even a 3-line `default { }`; default vm, `--vm lsl2`, or re-saves) → response `compiled: no` with `ERROR line N: Syntax error` (N ≈ an opening-brace / late line, not the real culprit). Notecard saves unaffected. Luau saves on the SAME viewer compile cleanly (`compiled: yes`). The official viewer (26.5.1.44155260796) uploads the identical content with no such error (its save path uploads raw content to the region; the sim reports compile — see below).
 - Downstream effects (wire-observed, 2026-11-26): the rejected save produces NO inventory-serial bump → no `object.update`, no `revision` bump; the item keeps `vm: mono` on the wire despite `vm: lsl2` requested at create (the item `description` still records "lsl2 script" from creation); the scripts never run (see live-testing findings 2026-11-26, ENVIRONMENT).
 - Open item (read-back ambiguity): `object.content.get` after a rejected save returns the sent text — cannot distinguish viewer-local cache from the sim asset; the wire revision suggests the asset was never written.
@@ -544,8 +756,37 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 ### B12. Viewer WS server drops a notification: "script_editor_server failed to send message: A payload contained invalid data" (official 26.5.1, 2026-11-26)
 - Official viewer log (SecondLife.log, 2026-11-26T00:16:57Z, libwebsockets warning from LLWebsocketMgr::sendMessageTo, indra/corehttp/llwebsocketmgr.cpp:545): while my capture client was connected, at least one broadcast notification FAILED to send to a client with that message. The frame never reached the affected client (my 9021 --trace capture is missing whatever it was; the sibling persistent tail's output was in a terminal I could not read unattended).
 - Suspect payloads in the window: the multi-line `runtime.error` of a faulting Luau script (stack traces) and the phantom `runtime.debug` owner_say "Hello, Avatar!" frame (NULL item id). If a payload carries non-UTF-8 bytes (e.g. legacy script print output), a libwebsockets text send fails and the notification is silently dropped for that client — the other clients still receive it (broadcast is per-client).
-- OPEN: identify the offending frame — needs one attended session: re-trigger (or watch the log next time it fires) with all tails capturing to FILES, then diff who received what.
+- MECHANISM FOUND (2026-11-26, attended): official is WebSocket++/0.8.2
+  (Server header); the message is websocketpp processors/hybi13.hpp
+  prepare_data_frame: sending a TEXT frame whose payload fails
+  `utf8_validator::validate` → `error::invalid_payload` ("A payload contained
+  invalid data") → sendMessageTo logs and DROPS the notification for that
+  client. A frame is lost iff its serialized JSON contains non-UTF-8 bytes.
+- RE-TRIGGER ATTEMPTED (2026-11-26, attended; tapple's probe scripts on BOTH
+  viewers — Luau `print("\xff")` + its base64 twin, LSL
+  `llOwnerSay(llBase64ToString("/w=="))`; reset to re-fire): the raw 0xFF
+  byte is sanitized to "?" BEFORE the editor WS on BOTH viewers (tapple's
+  in-world chat window shows "?" too; the script-IO contract is UTF-8 except
+  http) → zero raw 0xFF bytes on the wire in either viewer's trace, all
+  frames delivered, zero new warnings ⇒ last night's failures were NOT
+  script output.
+- OPEN (narrowed): identify the payload that actually carried non-UTF-8
+  bytes. Last night's 6 failures (23:47:40Z, 00:00:01Z, 00:02:19Z,
+  00:04:46Z, 00:06:48Z, 00:16:57Z; official) each IMMEDIATELY FOLLOWED an
+  IN-WORLD lsltext asset upload (logPreparedUpload, empty name/desc) +
+  ReplyTaskInventory refetch of the scratch object — tapple's in-world setup
+  saves (≈2-min cadence). Needs one attended session doing in-world saves
+  with tails capturing to FILES + watching the log; diff who received what.
+  The slwatch in-world notecard-edit confirmation doubles as the trigger if
+  it recurs.
 - Suggested report: for Linden — editor-server notification send can fail ("payload contained invalid data"); identify the frame and sanitize (or explicitly drop) so one bad payload cannot lose notifications per-client.
+
+### B13. Editor WS `object.content.get` errors on name-only notecards (Alchemy 26.5.1.68594, 2026-11-27)
+- Notecards that are name-only inventory entries with no asset attached (tapple's IMA cards are like this by design) make `object.content.get` return `-32602 Invalid params: Asset not found`. Expected: empty content — the viewer UI opens the same notecard as an empty text document (tapple).
+- Repro: `slsync get "<obj>:IMA:Quad,Ungulate,Deer,FSpirit"` (all three IMA cards in the TPDeer updater fail identically; tapple: IMA cards in general are name-only); `slsync ls` shows the items normally.
+- In-world LSL scripts also fail to read these notecards for the same reason (tapple, pre-existing).
+- slsync workaround in place (2026-11-27): `get` and `tools/pull-inventory.py` treat that specific error as empty content for items present in the live inventory (a `name_only` note/JSON key is emitted).
+- Suggested report: for Linden/Rye — `content.get` should return empty content for name-only notecards instead of -32602, matching the viewer UI.
 
 ## Decisions (tapple)
 

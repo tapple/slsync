@@ -1,0 +1,23 @@
+[20:13:04.099    0.0s] connecting to ws://127.0.0.1:9020 (revisionFastPath=true)
+[20:13:04.196    0.1s] connected: Alchemy Test 26.5.1.68678
+[20:13:04.304    0.2s] published: "Aureus Starchaser 2.10.25" (Spirit Wolf C) — 178 items
+[20:13:04.305    0.2s] baseline: fetching every item…
+[20:13:05.826    1.7s]   baseline 25/178 (+1522ms)
+[20:14:46.445  102.3s]   baseline 50/178 (+100619ms)
+[20:14:53.756  109.7s]   baseline 75/178 (+7311ms)
+[20:14:55.419  111.3s]   baseline 100/178 (+1663ms)
+[20:14:57.041  112.9s]   baseline 125/178 (+1622ms)
+[20:14:58.700  114.6s]   baseline 150/178 (+1658ms)
+[20:15:11.967  127.9s]   baseline 175/178 (+13267ms)
+[20:15:12.153  128.1s]   baseline 178/178 (+186ms)
+[20:15:12.154  128.1s] baseline done: 178 fetches, 127844ms of serial socket wait — min 21ms p50 65ms p90 3337ms max 11372ms, 1 failed
+[20:15:12.155  128.1s]   slowest: "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.25.luau 11372ms 166974 chars
+[20:15:12.155  128.1s]   slowest: "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.25.luau 9643ms 131650 chars
+[20:15:12.155  128.1s]   slowest: "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.17.luau 9109ms 125373 chars
+[20:15:12.155  128.1s]   slowest: "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Config 2026-05-22 (WolfSpirit).lsl 8312ms 86906 chars
+[20:15:12.155  128.1s]   slowest: "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.25.luau 7059ms 98663 chars
+[20:15:12.155  128.1s] watching 900s — save an item in-world now
+[20:15:50.015  165.9s] ← object.update: 2 item(s) queued for fetch
+[20:15:50.094  166.0s]   1/2 +80ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,L → CHANGED
+[20:15:50.382  166.3s]   2/2 +368ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / IMA:Quad,Canine,WolfR,WolfSpirit → error
+[20:15:50.383  166.3s]   → 2 fetch(es), diff visible after 369ms

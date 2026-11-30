@@ -1,0 +1,709 @@
+[19:53:22.554    0.0s] connecting to ws://127.0.0.1:9020 (revisionFastPath=false)
+[19:53:22.604    0.1s] connected: Alchemy Test 26.5.1.68678
+
+Nothing is published yet. In-world: select the object and press
+“Explore in IDE” — this process stays connected so the click publishes.
+Waiting 420s.
+
+[19:53:28.510    6.0s] ← object.publish: 179 item(s) queued for fetch
+[19:53:28.524    6.0s]   1/179 +14ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Buck,1 → same
+[19:53:28.533    6.0s]   2/179 +23ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Bounce,1 → same
+[19:53:28.543    6.0s]   3/179 +33ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WolfR:Sniff,2 → same
+[19:53:28.553    6.0s]   4/179 +43ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Quad:Default,8 → same
+[19:53:28.566    6.0s]   5/179 +56ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Buck,1 → same
+[19:53:28.576    6.0s]   6/179 +66ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Bounce,1 → same
+[19:53:28.591    6.0s]   7/179 +81ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:DogS:Sniff,2 → same
+[19:53:28.602    6.0s]   8/179 +92ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Buck,1 → same
+[19:53:28.610    6.1s]   9/179 +100ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Bounce,1 → same
+[19:53:28.619    6.1s]   10/179 +109ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Canine:Sniff,2 → same
+[19:53:28.671    6.1s] ← object.update: 0 item(s) queued for fetch
+[19:53:28.671    6.1s]   nothing queued (every item's revision unchanged — fast path skipped them all)
+[19:53:28.995    6.4s] ← object.unpublish: 0 item(s) queued for fetch
+[19:53:28.995    6.4s]   nothing queued (every item's revision unchanged — fast path skipped them all)
+[19:53:30.176    7.6s] ← object.publish: 179 item(s) queued for fetch
+[19:53:30.345    7.8s] ← object.update: 179 item(s) queued for fetch
+[19:53:30.345    7.8s] ← object.update: 179 item(s) queued for fetch
+[19:53:31.497    8.9s]   11/179 +2987ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Dog Texture Receiver 2.10.1 (Tapple).lsl → same
+[19:53:37.899   15.3s]   12/179 +9389ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Config 2026-05-22 (WolfSpirit).lsl → same
+[19:53:37.922   15.4s]   13/179 +9412ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:WolfR:Sniff,1 → same
+[19:53:37.954   15.4s]   14/179 +9444ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Quad:Default,3 → same
+[19:53:37.986   15.4s]   15/179 +9476ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:DogS:Sniff,1 → same
+[19:53:38.019   15.5s]   16/179 +9509ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Canine:Sniff,1 → same
+[19:53:38.269   15.7s]   17/179 +9759ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / IMA:Quad,Canine,WolfR,WolfSpirit → error
+[19:53:38.302   15.7s]   18/179 +9792ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sleep1 → same
+[19:53:38.333   15.8s]   19/179 +9823ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit3 → same
+[19:53:38.365   15.8s]   20/179 +9855ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit2 → same
+[19:53:38.397   15.8s]   21/179 +9887ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit1 → same
+[19:53:38.438   15.9s]   22/179 +9928ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Roll Over → same
+[19:53:38.469   15.9s]   23/179 +9959ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet3,0 → same
+[19:53:38.494   15.9s]   24/179 +9984ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet2,0 → same
+[19:53:38.534   16.0s]   25/179 +10024ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet1,0 → same
+[19:53:38.574   16.0s]   26/179 +10064ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay4 → same
+[19:53:38.608   16.1s]   27/179 +10098ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay3 → same
+[19:53:38.644   16.1s]   28/179 +10134ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay2 → same
+[19:53:38.682   16.1s]   29/179 +10172ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay1 → same
+[19:53:38.711   16.2s]   30/179 +10201ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Belly Rub,0 → same
+[19:53:38.757   16.2s]   31/179 +10247ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Sleep1 → same
+[19:53:38.793   16.2s]   32/179 +10283ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay2 → same
+[19:53:38.828   16.3s]   33/179 +10318ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay1 → same
+[19:53:38.857   16.3s]   34/179 +10347ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Howl → same
+[19:53:38.898   16.3s]   35/179 +10388ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Sleep1 → same
+[19:53:38.931   16.4s]   36/179 +10421ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay2 → same
+[19:53:38.952   16.4s]   37/179 +10442ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay1 → same
+[19:53:38.992   16.4s]   38/179 +10482ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Howl → same
+[19:53:39.030   16.5s]   39/179 +10520ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sleep1 → same
+[19:53:39.071   16.5s]   40/179 +10561ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit3 → same
+[19:53:39.108   16.6s]   41/179 +10598ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit2 → same
+[19:53:39.178   16.6s]   42/179 +10668ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit1 → same
+[19:53:39.210   16.7s]   43/179 +10700ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Roll Over → same
+[19:53:39.243   16.7s]   44/179 +10733ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet3,0 → same
+[19:53:39.269   16.7s]   45/179 +10759ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet2,0 → same
+[19:53:39.298   16.7s]   46/179 +10788ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet1,0 → same
+[19:53:39.323   16.8s]   47/179 +10813ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay4 → same
+[19:53:39.351   16.8s]   48/179 +10841ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay3 → same
+[19:53:39.380   16.8s]   49/179 +10870ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay2 → same
+[19:53:39.416   16.9s]   50/179 +10906ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay1 → same
+[19:53:39.443   16.9s]   51/179 +10933ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl3,0 → same
+[19:53:39.467   16.9s]   52/179 +10957ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl2,0 → same
+[19:53:39.490   16.9s]   53/179 +10980ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl1,0 → same
+[19:53:39.516   17.0s]   54/179 +11006ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl,0 → same
+[19:53:39.551   17.0s]   55/179 +11041ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl Bark,0 → same
+[19:53:39.592   17.0s]   56/179 +11082ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Sleep1 → same
+[19:53:39.633   17.1s]   57/179 +11123ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay2 → same
+[19:53:39.670   17.1s]   58/179 +11160ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay1 → same
+[19:53:39.698   17.1s]   59/179 +11188ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Sleep1 → same
+[19:53:39.727   17.2s]   60/179 +11217ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay2 → same
+[19:53:39.761   17.2s]   61/179 +11251ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay1 → same
+[19:53:39.792   17.2s]   62/179 +11282ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Sleep1 → same
+[19:53:39.826   17.3s]   63/179 +11316ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay2 → same
+[19:53:39.855   17.3s]   64/179 +11345ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay1 → same
+[19:53:39.878   17.3s]   65/179 +11368ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Sleep1 → same
+[19:53:39.902   17.3s]   66/179 +11392ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay2 → same
+[19:53:39.927   17.4s]   67/179 +11417ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay1 → same
+[19:53:39.965   17.4s]   68/179 +11455ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dog:Howl → same
+[19:53:39.994   17.4s]   69/179 +11484ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance3,0 → same
+[19:53:40.034   17.5s]   70/179 +11524ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance2,0 → same
+[19:53:40.060   17.5s]   71/179 +11550ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance1,0 → same
+[19:53:40.088   17.5s]   72/179 +11578ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Butt Wiggle,0 → same
+[19:53:40.121   17.6s]   73/179 +11611ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Belly Rub,0 → same
+[19:53:40.158   17.6s]   74/179 +11648ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Sleep1 → same
+[19:53:40.193   17.6s]   75/179 +11683ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay2 → same
+[19:53:40.238   17.7s]   76/179 +11728ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay1 → same
+[19:53:40.267   17.7s]   77/179 +11757ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Howl → same
+[19:53:40.299   17.7s]   78/179 +11789ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Posestand:Quad:Strike-a-pose → same
+[19:53:40.340   17.8s]   79/179 +11830ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Eat → same
+[19:53:40.376   17.8s]   80/179 +11866ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Drink → same
+[19:53:40.450   17.9s]   81/179 +11940ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Eat → same
+[19:53:40.479   17.9s]   82/179 +11969ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Drink → same
+[19:53:40.512   18.0s]   83/179 +12002ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Eat → same
+[19:53:40.550   18.0s]   84/179 +12040ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Drink → same
+[19:53:40.579   18.0s]   85/179 +12069ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl,0.3 → same
+[19:53:40.603   18.0s]   86/179 +12093ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl Bark,0.1 → same
+[19:53:40.626   18.1s]   87/179 +12116ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Eat → same
+[19:53:40.645   18.1s]   88/179 +12135ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Drink → same
+[19:53:40.664   18.1s]   89/179 +12154ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Eat → same
+[19:53:40.697   18.1s]   90/179 +12187ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Drink → same
+[19:53:40.721   18.2s]   91/179 +12211ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Sleep1 → same
+[19:53:40.748   18.2s]   92/179 +12238ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay2 → same
+[19:53:40.774   18.2s]   93/179 +12264ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay1 → same
+[19:53:40.806   18.3s]   94/179 +12296ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Sleep1 → same
+[19:53:40.835   18.3s]   95/179 +12325ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay2 → same
+[19:53:40.873   18.3s]   96/179 +12363ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay1 → same
+[19:53:40.900   18.3s]   97/179 +12390ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Sleep1 → same
+[19:53:40.926   18.4s]   98/179 +12416ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay2 → same
+[19:53:40.955   18.4s]   99/179 +12445ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay1 → same
+[19:53:40.980   18.4s]   100/179 +12470ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Sleep1 → same
+[19:53:41.004   18.4s]   101/179 +12494ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay2 → same
+[19:53:41.036   18.5s]   102/179 +12526ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay1 → same
+[19:53:41.070   18.5s]   103/179 +12560ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sleep1 → same
+[19:53:41.112   18.6s]   104/179 +12602ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit3 → same
+[19:53:41.144   18.6s]   105/179 +12634ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit2 → same
+[19:53:41.167   18.6s]   106/179 +12657ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit1 → same
+[19:53:41.190   18.6s]   107/179 +12680ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay2 → same
+[19:53:41.222   18.7s]   108/179 +12712ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay1 → same
+[19:53:41.255   18.7s]   109/179 +12745ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Dog:WolfR:Howl → same
+[19:53:41.294   18.7s]   110/179 +12784ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sleep1 → same
+[19:53:41.333   18.8s]   111/179 +12823ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit3 → same
+[19:53:41.368   18.8s]   112/179 +12858ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit2 → same
+[19:53:41.393   18.8s]   113/179 +12883ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit1 → same
+[19:53:41.424   18.9s]   114/179 +12914ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Roll Over → same
+[19:53:41.449   18.9s]   115/179 +12939ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet3,0 → same
+[19:53:41.478   18.9s]   116/179 +12968ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet2,0 → same
+[19:53:41.506   19.0s]   117/179 +12996ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet1,0 → same
+[19:53:41.529   19.0s]   118/179 +13019ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay2 → same
+[19:53:41.553   19.0s]   119/179 +13043ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay1 → same
+[19:53:41.584   19.0s]   120/179 +13074ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Horse:Sniff → same
+[19:53:41.608   19.1s]   121/179 +13098ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Butt Wiggle,0 → same
+[19:53:41.634   19.1s]   122/179 +13124ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Belly Rub,0 → same
+[19:53:41.661   19.1s]   123/179 +13151ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet3 → same
+[19:53:41.683   19.1s]   124/179 +13173ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet2 → same
+[19:53:41.705   19.2s]   125/179 +13195ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet1 → same
+[19:53:41.725   19.2s]   126/179 +13215ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Belly Rub → same
+[19:53:44.170   21.6s]   127/179 +15660ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR version Dog 1.40.21015.lsl → same
+[19:53:47.981   25.4s]   128/179 +19471ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 3.luau → same
+[19:53:51.037   28.5s]   129/179 +22527ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 2.luau → same
+[19:53:53.949   31.4s]   130/179 +25439ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 1.luau → same
+[19:53:56.122   33.6s]   131/179 +27612ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR script launcher 2.10.13.lsl → same
+[19:53:57.685   35.1s]   132/179 +29175ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR registration 2.10.1.lsl → same
+[19:53:59.738   37.2s]   133/179 +31228ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR oc_dialog 2.10.1.lsl → same
+[19:54:07.673   45.1s]   134/179 +39163ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.25.luau → same
+[19:54:15.193   52.6s]   135/179 +46683ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.17.luau → same
+[19:54:19.704   57.1s]   136/179 +51194ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR nav 2.10.5.lsl → same
+[19:54:24.215   61.7s]   137/179 +55705ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion ground 2.10.5.lsl → same
+[19:54:26.918   64.4s]   138/179 +58408ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion flying 2.10.5.lsl → same
+[19:54:31.068   68.5s]   139/179 +62558ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion attached 2.10.5.lsl → same
+[19:54:39.263   76.7s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.304   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.304   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.304   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.305   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.305   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:39.305   76.8s] ← object.update: 179 item(s) queued for fetch
+[19:54:43.723   81.2s]   140/179 +75213ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.25.luau → same
+[19:54:49.267   86.7s]   141/179 +80757ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.22 (original).luau → same
+[19:54:52.839   90.3s]   142/179 +84329ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR inv exchange 2.10.1.lsl → same
+[19:54:52.858   90.3s]   143/179 +84348ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR interact 2.10.22.luau → error
+[19:54:52.877   90.3s]   144/179 +84367ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.25.luau → error
+[19:54:52.893   90.3s]   145/179 +84383ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.13.luau → error
+[19:54:52.906   90.4s]   146/179 +84396ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR debugging 2.10.5.lsl → error
+[19:54:52.924   90.4s]   147/179 +84414ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR core 2.10.14.lsl → error
+[19:54:52.944   90.4s]   148/179 +84434ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR chat 2.10.1.lsl → error
+[19:54:52.974   90.4s]   149/179 +84464ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR autopilot 2.10.1.lsl → error
+[19:54:53.001   90.4s]   150/179 +84491ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR area editor 2.10.1.lsl → error
+[19:54:53.019   90.5s]   151/179 +84509ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR animesh slave 2.10.22.luau → error
+[19:54:53.034   90.5s]   152/179 +84524ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfSpirit:Shake Out,1,IN → error
+[19:54:53.052   90.5s]   153/179 +84542ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Sniff,1,NR → error
+[19:54:53.071   90.5s]   154/179 +84561ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Shake Out,1,IN → error
+[19:54:53.090   90.5s]   155/179 +84580ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl3,0.2,NR → error
+[19:54:53.107   90.6s]   156/179 +84597ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl2,0.2,NR → error
+[19:54:53.119   90.6s]   157/179 +84609ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl1,0.2,NR → error
+[19:54:53.131   90.6s]   158/179 +84621ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl,0,IN → error
+[19:54:53.147   90.6s]   159/179 +84637ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl Bark,0,IN → error
+[19:54:53.172   90.6s]   160/179 +84662ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Butt Wiggle,0,IN → error
+[19:54:53.192   90.6s]   161/179 +84682ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Quad:Reward,1,NR → error
+[19:54:53.216   90.7s]   162/179 +84706ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Yawn,1,L → error
+[19:54:53.234   90.7s]   163/179 +84724ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Right,1,M → error
+[19:54:53.251   90.7s]   164/179 +84741ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Left,1,M → error
+[19:54:53.274   90.7s]   165/179 +84764ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Snore,1,Z → error
+[19:54:53.304   90.8s]   166/179 +84794ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake,1,A → error
+[19:54:53.326   90.8s]   167/179 +84816ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake Out,1,IN → error
+[19:54:53.346   90.8s]   168/179 +84836ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Pant,1,IN → error
+[19:54:53.367   90.8s]   169/179 +84857ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,M → error
+[19:54:53.387   90.8s]   170/179 +84877ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,L → error
+[19:54:53.407   90.9s]   171/179 +84897ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,ABC → error
+[19:54:53.426   90.9s]   172/179 +84916ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,M → error
+[19:54:53.446   90.9s]   173/179 +84936ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,L → error
+[19:54:53.466   90.9s]   174/179 +84956ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,ABC → error
+[19:54:53.481   90.9s]   175/179 +84971ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Paw,1,L → error
+[19:54:53.494   90.9s]   176/179 +84984ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,L → error
+[19:54:53.506   91.0s]   177/179 +84996ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,ABC → error
+[19:54:53.518   91.0s]   178/179 +85008ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Cutie,1,ABC → error
+[19:54:53.531   91.0s]   179/179 +85021ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / hull / Arbitrator 2.10.21.luau → error
+[19:54:53.531   91.0s]   → 10 fetch(es), diff visible after 85021ms
+[19:54:53.543   91.0s]   1/179 +83367ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Buck,1 → error
+[19:54:53.554   91.0s]   2/179 +83378ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Bounce,1 → error
+[19:54:53.565   91.0s]   3/179 +83389ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WolfR:Sniff,2 → error
+[19:54:53.579   91.0s]   4/179 +83403ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Quad:Default,8 → error
+[19:54:53.594   91.0s]   5/179 +83418ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Buck,1 → error
+[19:54:53.607   91.1s]   6/179 +83431ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Bounce,1 → error
+[19:54:53.622   91.1s]   7/179 +83446ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:DogS:Sniff,2 → error
+[19:54:53.633   91.1s]   8/179 +83457ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Buck,1 → error
+[19:54:53.644   91.1s]   9/179 +83468ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Bounce,1 → error
+[19:54:53.661   91.1s]   10/179 +83485ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Canine:Sniff,2 → error
+[19:54:53.680   91.1s]   11/179 +83504ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Dog Texture Receiver 2.10.1 (Tapple).lsl → error
+[19:54:53.697   91.1s]   12/179 +83521ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Config 2026-05-22 (WolfSpirit).lsl → error
+[19:54:53.722   91.2s]   13/179 +83546ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:WolfR:Sniff,1 → error
+[19:54:53.740   91.2s]   14/179 +83564ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Quad:Default,3 → error
+[19:54:53.754   91.2s]   15/179 +83578ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:DogS:Sniff,1 → error
+[19:54:53.775   91.2s]   16/179 +83599ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Canine:Sniff,1 → error
+[19:54:53.796   91.2s]   17/179 +83620ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / IMA:Quad,Canine,WolfR,WolfSpirit → error
+[19:54:53.812   91.3s]   18/179 +83636ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sleep1 → error
+[19:54:53.830   91.3s]   19/179 +83654ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit3 → error
+[19:54:53.845   91.3s]   20/179 +83669ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit2 → error
+[19:54:53.845   91.3s]   21/179 +83669ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit1 → error
+[19:54:53.859   91.3s]   22/179 +83683ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Roll Over → error
+[19:54:53.873   91.3s]   23/179 +83697ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet3,0 → error
+[19:54:53.891   91.3s]   24/179 +83715ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet2,0 → error
+[19:54:53.907   91.4s]   25/179 +83731ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet1,0 → error
+[19:54:53.922   91.4s]   26/179 +83746ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay4 → error
+[19:54:53.935   91.4s]   27/179 +83759ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay3 → error
+[19:54:53.947   91.4s]   28/179 +83771ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay2 → error
+[19:54:53.960   91.4s]   29/179 +83784ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay1 → error
+[19:54:53.978   91.4s]   30/179 +83802ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Belly Rub,0 → error
+[19:54:53.996   91.4s]   31/179 +83820ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Sleep1 → error
+[19:54:53.996   91.4s]   32/179 +83820ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay2 → error
+[19:54:54.015   91.5s]   33/179 +83839ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay1 → error
+[19:54:54.029   91.5s]   34/179 +83853ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Howl → error
+[19:54:54.029   91.5s]   35/179 +83853ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Sleep1 → error
+[19:54:54.043   91.5s]   36/179 +83867ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay2 → error
+[19:54:54.058   91.5s]   37/179 +83882ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay1 → error
+[19:54:54.076   91.5s]   38/179 +83900ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Howl → error
+[19:54:54.094   91.5s]   39/179 +83918ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sleep1 → error
+[19:54:54.111   91.6s]   40/179 +83935ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit3 → error
+[19:54:54.127   91.6s]   41/179 +83951ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit2 → error
+[19:54:54.141   91.6s]   42/179 +83965ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit1 → error
+[19:54:54.161   91.6s]   43/179 +83984ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Roll Over → error
+[19:54:54.182   91.6s]   44/179 +84006ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet3,0 → error
+[19:54:54.226   91.7s] ← object.update: 178 item(s) queued for fetch
+[19:54:54.226   91.7s]   45/179 +84050ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet2,0 → same
+[19:54:54.236   91.7s]   46/179 +84060ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet1,0 → same
+[19:54:54.253   91.7s]   47/179 +84077ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay4 → same
+[19:54:54.265   91.7s]   48/179 +84089ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay3 → same
+[19:54:54.279   91.7s]   49/179 +84103ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay2 → same
+[19:54:54.296   91.7s]   50/179 +84120ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay1 → same
+[19:54:54.312   91.8s]   51/179 +84136ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl3,0 → same
+[19:54:54.327   91.8s]   52/179 +84151ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl2,0 → same
+[19:54:54.344   91.8s]   53/179 +84168ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl1,0 → same
+[19:54:54.356   91.8s]   54/179 +84180ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl,0 → same
+[19:54:54.371   91.8s]   55/179 +84195ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl Bark,0 → same
+[19:54:54.388   91.8s]   56/179 +84212ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Sleep1 → same
+[19:54:54.405   91.9s]   57/179 +84228ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay2 → same
+[19:54:54.421   91.9s]   58/179 +84245ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay1 → same
+[19:54:54.434   91.9s]   59/179 +84258ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Sleep1 → same
+[19:54:54.445   91.9s]   60/179 +84269ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay2 → same
+[19:54:54.457   91.9s]   61/179 +84281ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay1 → same
+[19:54:54.474   91.9s]   62/179 +84298ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Sleep1 → same
+[19:54:54.491   91.9s]   63/179 +84315ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay2 → same
+[19:54:54.506   92.0s]   64/179 +84330ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay1 → same
+[19:54:54.517   92.0s]   65/179 +84341ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Sleep1 → same
+[19:54:54.527   92.0s]   66/179 +84351ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay2 → same
+[19:54:54.540   92.0s]   67/179 +84364ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay1 → same
+[19:54:54.557   92.0s]   68/179 +84381ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dog:Howl → same
+[19:54:54.575   92.0s]   69/179 +84399ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance3,0 → same
+[19:54:54.593   92.0s]   70/179 +84417ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance2,0 → same
+[19:54:54.605   92.1s]   71/179 +84429ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance1,0 → same
+[19:54:54.616   92.1s]   72/179 +84440ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Butt Wiggle,0 → same
+[19:54:54.630   92.1s]   73/179 +84454ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Belly Rub,0 → same
+[19:54:54.647   92.1s]   74/179 +84471ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Sleep1 → same
+[19:54:54.666   92.1s]   75/179 +84490ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay2 → same
+[19:54:54.682   92.1s]   76/179 +84506ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay1 → same
+[19:54:54.694   92.1s]   77/179 +84518ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Howl → same
+[19:54:54.705   92.2s]   78/179 +84529ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Posestand:Quad:Strike-a-pose → same
+[19:54:54.719   92.2s]   79/179 +84543ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Eat → same
+[19:54:54.736   92.2s]   80/179 +84560ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Drink → same
+[19:54:54.756   92.2s]   81/179 +84580ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Eat → same
+[19:54:54.773   92.2s]   82/179 +84597ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Drink → same
+[19:54:54.784   92.2s]   83/179 +84608ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Eat → same
+[19:54:54.799   92.2s]   84/179 +84623ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Drink → same
+[19:54:54.812   92.3s]   85/179 +84636ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl,0.3 → same
+[19:54:54.828   92.3s]   86/179 +84652ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl Bark,0.1 → same
+[19:54:54.844   92.3s]   87/179 +84668ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Eat → same
+[19:54:54.858   92.3s]   88/179 +84682ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Drink → same
+[19:54:54.870   92.3s]   89/179 +84694ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Eat → same
+[19:54:54.881   92.3s]   90/179 +84705ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Drink → same
+[19:54:54.892   92.3s]   91/179 +84716ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Sleep1 → same
+[19:54:54.909   92.4s]   92/179 +84733ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay2 → same
+[19:54:54.925   92.4s]   93/179 +84749ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay1 → same
+[19:54:54.939   92.4s]   94/179 +84763ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Sleep1 → same
+[19:54:54.951   92.4s]   95/179 +84775ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay2 → same
+[19:54:54.962   92.4s]   96/179 +84786ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay1 → same
+[19:54:54.976   92.4s]   97/179 +84800ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Sleep1 → same
+[19:54:54.992   92.4s]   98/179 +84816ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay2 → same
+[19:54:55.008   92.5s]   99/179 +84832ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay1 → same
+[19:54:55.025   92.5s]   100/179 +84849ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Sleep1 → same
+[19:54:55.038   92.5s]   101/179 +84862ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay2 → same
+[19:54:55.048   92.5s]   102/179 +84872ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay1 → same
+[19:54:55.061   92.5s]   103/179 +84885ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sleep1 → same
+[19:54:55.076   92.5s]   104/179 +84900ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit3 → same
+[19:54:55.093   92.5s]   105/179 +84917ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit2 → same
+[19:54:55.108   92.6s]   106/179 +84932ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit1 → same
+[19:54:55.121   92.6s]   107/179 +84945ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay2 → same
+[19:54:55.133   92.6s]   108/179 +84957ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay1 → same
+[19:54:55.149   92.6s]   109/179 +84973ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Dog:WolfR:Howl → same
+[19:54:55.165   92.6s]   110/179 +84989ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sleep1 → same
+[19:54:55.183   92.6s]   111/179 +85007ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit3 → same
+[19:54:55.201   92.6s]   112/179 +85025ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit2 → same
+[19:54:55.215   92.7s]   113/179 +85039ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit1 → same
+[19:54:55.234   92.7s]   114/179 +85058ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Roll Over → same
+[19:54:55.255   92.7s]   115/179 +85079ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet3,0 → same
+[19:54:55.276   92.7s]   116/179 +85100ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet2,0 → same
+[19:54:55.301   92.7s]   117/179 +85124ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet1,0 → same
+[19:54:55.321   92.8s]   118/179 +85145ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay2 → same
+[19:54:55.335   92.8s]   119/179 +85159ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay1 → same
+[19:54:55.347   92.8s]   120/179 +85171ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Horse:Sniff → same
+[19:54:55.364   92.8s]   121/179 +85188ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Butt Wiggle,0 → same
+[19:54:55.384   92.8s]   122/179 +85208ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Belly Rub,0 → same
+[19:54:55.403   92.8s]   123/179 +85227ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet3 → same
+[19:54:55.425   92.9s]   124/179 +85249ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet2 → same
+[19:54:55.441   92.9s]   125/179 +85265ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet1 → same
+[19:54:55.455   92.9s]   126/179 +85279ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Belly Rub → same
+[19:54:57.500   94.9s]   127/179 +87324ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR version Dog 1.40.21015.lsl → same
+[19:55:01.088   98.5s]   128/179 +90912ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 3.luau → same
+[19:55:04.464  101.9s]   129/179 +94288ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 2.luau → same
+[19:55:07.771  105.2s]   130/179 +97595ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 1.luau → same
+[19:55:10.152  107.6s]   131/179 +99976ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR script launcher 2.10.13.lsl → same
+[19:55:12.025  109.5s]   132/179 +101849ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR registration 2.10.1.lsl → same
+[19:55:14.522  112.0s]   133/179 +104346ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR oc_dialog 2.10.1.lsl → same
+[19:55:23.761  121.2s]   134/179 +113585ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.25.luau → same
+[19:55:32.734  130.2s]   135/179 +122558ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.17.luau → same
+[19:55:36.266  133.7s]   136/179 +126090ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR nav 2.10.5.lsl → same
+[19:55:40.690  138.1s]   137/179 +130514ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion ground 2.10.5.lsl → same
+[19:55:43.031  140.5s]   138/179 +132855ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion flying 2.10.5.lsl → same
+[19:55:46.365  143.8s]   139/179 +136189ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion attached 2.10.5.lsl → same
+[19:55:57.685  155.1s]   140/179 +147509ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.25.luau → same
+[19:56:02.672  160.1s]   141/179 +152496ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.22 (original).luau → same
+[19:56:05.657  163.1s]   142/179 +155481ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR inv exchange 2.10.1.lsl → same
+[19:56:08.899  166.3s]   143/179 +158723ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR interact 2.10.22.luau → same
+[19:56:15.776  173.2s]   144/179 +165600ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.25.luau → same
+[19:56:22.227  179.7s]   145/179 +172051ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.13.luau → same
+[19:56:25.103  182.5s]   146/179 +174927ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR debugging 2.10.5.lsl → same
+[19:56:28.411  185.9s]   147/179 +178235ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR core 2.10.14.lsl → same
+[19:56:31.568  189.0s]   148/179 +181392ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR chat 2.10.1.lsl → same
+[19:56:33.692  191.1s]   149/179 +183516ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR autopilot 2.10.1.lsl → same
+[19:56:35.754  193.2s]   150/179 +185577ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR area editor 2.10.1.lsl → same
+[19:56:38.424  195.9s]   151/179 +188248ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR animesh slave 2.10.22.luau → same
+[19:56:38.445  195.9s]   152/179 +188269ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfSpirit:Shake Out,1,IN → same
+[19:56:38.505  196.0s]   153/179 +188329ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Sniff,1,NR → same
+[19:56:38.564  196.0s]   154/179 +188388ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Shake Out,1,IN → same
+[19:56:38.629  196.1s]   155/179 +188453ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl3,0.2,NR → same
+[19:56:38.694  196.1s]   156/179 +188518ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl2,0.2,NR → same
+[19:56:38.762  196.2s]   157/179 +188586ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl1,0.2,NR → same
+[19:56:38.827  196.3s]   158/179 +188651ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl,0,IN → same
+[19:56:38.888  196.3s]   159/179 +188712ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl Bark,0,IN → same
+[19:56:38.948  196.4s]   160/179 +188772ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Butt Wiggle,0,IN → same
+[19:56:39.010  196.5s]   161/179 +188834ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Quad:Reward,1,NR → same
+[19:56:39.076  196.5s]   162/179 +188900ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Yawn,1,L → same
+[19:56:39.139  196.6s]   163/179 +188963ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Right,1,M → same
+[19:56:39.203  196.6s]   164/179 +189027ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Left,1,M → same
+[19:56:39.262  196.7s]   165/179 +189086ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Snore,1,Z → same
+[19:56:39.320  196.8s]   166/179 +189144ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake,1,A → same
+[19:56:39.380  196.8s]   167/179 +189204ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake Out,1,IN → same
+[19:56:39.444  196.9s]   168/179 +189268ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Pant,1,IN → same
+[19:56:39.508  197.0s]   169/179 +189332ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,M → same
+[19:56:39.571  197.0s]   170/179 +189395ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,L → same
+[19:56:39.630  197.1s]   171/179 +189454ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,ABC → same
+[19:56:39.689  197.1s]   172/179 +189513ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,M → same
+[19:56:39.746  197.2s]   173/179 +189570ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,L → same
+[19:56:39.810  197.3s]   174/179 +189634ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,ABC → same
+[19:56:39.869  197.3s]   175/179 +189693ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Paw,1,L → same
+[19:56:39.933  197.4s]   176/179 +189757ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,L → same
+[19:56:39.988  197.4s]   177/179 +189812ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,ABC → same
+[19:56:40.046  197.5s]   178/179 +189870ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Cutie,1,ABC → same
+[19:56:40.105  197.6s]   179/179 +189929ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / hull / Arbitrator 2.10.21.luau → error
+[19:56:40.105  197.6s]   → 0 fetch(es), diff visible after 189929ms
+[19:56:40.172  197.6s]   1/178 +189827ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Buck,1 → same
+[19:56:40.233  197.7s]   2/178 +189888ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Bounce,1 → same
+[19:56:40.296  197.7s]   3/178 +189951ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WolfR:Sniff,2 → same
+[19:56:40.351  197.8s]   4/178 +190006ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Quad:Default,8 → same
+[19:56:40.408  197.9s]   5/178 +190063ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Buck,1 → same
+[19:56:40.466  197.9s]   6/178 +190121ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Bounce,1 → same
+[19:56:40.522  198.0s]   7/178 +190177ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:DogS:Sniff,2 → same
+[19:56:40.579  198.0s]   8/178 +190234ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Buck,1 → same
+[19:56:40.634  198.1s]   9/178 +190289ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Bounce,1 → same
+[19:56:40.693  198.1s]   10/178 +190348ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Canine:Sniff,2 → same
+[19:56:43.748  201.2s]   11/178 +193403ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Dog Texture Receiver 2.10.1 (Tapple).lsl → same
+[19:56:49.805  207.3s]   12/178 +199460ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Config 2026-05-22 (WolfSpirit).lsl → same
+[19:56:49.869  207.3s]   13/178 +199524ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:WolfR:Sniff,1 → same
+[19:56:49.929  207.4s]   14/178 +199584ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Quad:Default,3 → same
+[19:56:49.988  207.4s]   15/178 +199643ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:DogS:Sniff,1 → same
+[19:56:50.045  207.5s]   16/178 +199700ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Canine:Sniff,1 → same
+[19:56:50.285  207.7s]   17/178 +199940ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / IMA:Quad,Canine,WolfR,WolfSpirit → error
+[19:56:50.346  207.8s]   18/178 +200001ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sleep1 → same
+[19:56:50.402  207.8s]   19/178 +200057ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit3 → same
+[19:56:50.459  207.9s]   20/178 +200114ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit2 → same
+[19:56:50.516  208.0s]   21/178 +200171ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit1 → same
+[19:56:50.578  208.0s]   22/178 +200233ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Roll Over → same
+[19:56:50.641  208.1s]   23/178 +200296ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet3,0 → same
+[19:56:50.701  208.1s]   24/178 +200356ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet2,0 → same
+[19:56:50.757  208.2s]   25/178 +200412ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet1,0 → same
+[19:56:50.814  208.3s]   26/178 +200469ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay4 → same
+[19:56:50.873  208.3s]   27/178 +200528ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay3 → same
+[19:56:50.936  208.4s]   28/178 +200591ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay2 → same
+[19:56:50.995  208.4s]   29/178 +200650ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay1 → same
+[19:56:51.057  208.5s]   30/178 +200712ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Belly Rub,0 → same
+[19:56:51.113  208.6s]   31/178 +200768ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Sleep1 → same
+[19:56:51.170  208.6s]   32/178 +200825ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay2 → same
+[19:56:51.227  208.7s]   33/178 +200882ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay1 → same
+[19:56:51.291  208.7s]   34/178 +200946ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Howl → same
+[19:56:51.350  208.8s]   35/178 +201005ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Sleep1 → same
+[19:56:51.412  208.9s]   36/178 +201067ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay2 → same
+[19:56:51.470  208.9s]   37/178 +201125ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay1 → same
+[19:56:51.527  209.0s]   38/178 +201182ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Howl → same
+[19:56:51.585  209.0s]   39/178 +201240ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sleep1 → same
+[19:56:51.640  209.1s]   40/178 +201295ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit3 → same
+[19:56:51.696  209.1s]   41/178 +201351ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit2 → same
+[19:56:51.752  209.2s]   42/178 +201407ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit1 → same
+[19:56:51.809  209.3s]   43/178 +201464ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Roll Over → same
+[19:56:51.867  209.3s]   44/178 +201522ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet3,0 → same
+[19:56:51.923  209.4s]   45/178 +201578ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet2,0 → same
+[19:56:51.977  209.4s]   46/178 +201632ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet1,0 → same
+[19:56:52.032  209.5s]   47/178 +201687ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay4 → same
+[19:56:52.086  209.5s]   48/178 +201741ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay3 → same
+[19:56:52.141  209.6s]   49/178 +201796ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay2 → same
+[19:56:52.197  209.6s]   50/178 +201852ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay1 → same
+[19:56:52.262  209.7s]   51/178 +201917ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl3,0 → same
+[19:56:52.324  209.8s]   52/178 +201979ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl2,0 → same
+[19:56:52.384  209.8s]   53/178 +202039ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl1,0 → same
+[19:56:52.444  209.9s]   54/178 +202099ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl,0 → same
+[19:56:52.500  209.9s]   55/178 +202155ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl Bark,0 → same
+[19:56:52.556  210.0s]   56/178 +202211ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Sleep1 → same
+[19:56:52.617  210.1s]   57/178 +202272ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay2 → same
+[19:56:52.677  210.1s]   58/178 +202332ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay1 → same
+[19:56:52.737  210.2s]   59/178 +202392ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Sleep1 → same
+[19:56:52.797  210.2s]   60/178 +202452ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay2 → same
+[19:56:52.853  210.3s]   61/178 +202508ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay1 → same
+[19:56:52.909  210.4s]   62/178 +202564ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Sleep1 → same
+[19:56:52.968  210.4s]   63/178 +202623ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay2 → same
+[19:56:53.028  210.5s]   64/178 +202683ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay1 → same
+[19:56:53.089  210.5s]   65/178 +202744ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Sleep1 → same
+[19:56:53.147  210.6s]   66/178 +202802ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay2 → same
+[19:56:53.203  210.6s]   67/178 +202858ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay1 → same
+[19:56:53.258  210.7s]   68/178 +202913ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dog:Howl → same
+[19:56:53.316  210.8s]   69/178 +202971ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance3,0 → same
+[19:56:53.375  210.8s]   70/178 +203030ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance2,0 → same
+[19:56:53.435  210.9s]   71/178 +203089ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance1,0 → same
+[19:56:53.492  210.9s]   72/178 +203147ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Butt Wiggle,0 → same
+[19:56:53.547  211.0s]   73/178 +203202ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Belly Rub,0 → same
+[19:56:53.602  211.0s]   74/178 +203257ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Sleep1 → same
+[19:56:53.661  211.1s]   75/178 +203316ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay2 → same
+[19:56:53.727  211.2s]   76/178 +203382ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay1 → same
+[19:56:53.791  211.2s]   77/178 +203446ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Howl → same
+[19:56:53.852  211.3s]   78/178 +203507ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Posestand:Quad:Strike-a-pose → same
+[19:56:53.914  211.4s]   79/178 +203569ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Eat → same
+[19:56:53.970  211.4s]   80/178 +203625ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Drink → same
+[19:56:54.027  211.5s]   81/178 +203682ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Eat → same
+[19:56:54.088  211.5s]   82/178 +203743ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Drink → same
+[19:56:54.150  211.6s]   83/178 +203805ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Eat → same
+[19:56:54.209  211.7s]   84/178 +203864ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Drink → same
+[19:56:54.267  211.7s]   85/178 +203922ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl,0.3 → same
+[19:56:54.325  211.8s]   86/178 +203980ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl Bark,0.1 → same
+[19:56:54.380  211.8s]   87/178 +204035ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Eat → same
+[19:56:54.436  211.9s]   88/178 +204091ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Drink → same
+[19:56:54.491  211.9s]   89/178 +204146ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Eat → same
+[19:56:54.546  212.0s]   90/178 +204201ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Drink → same
+[19:56:54.601  212.0s]   91/178 +204256ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Sleep1 → same
+[19:56:54.657  212.1s]   92/178 +204312ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay2 → same
+[19:56:54.713  212.2s]   93/178 +204368ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay1 → same
+[19:56:54.767  212.2s]   94/178 +204422ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Sleep1 → same
+[19:56:54.823  212.3s]   95/178 +204477ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay2 → same
+[19:56:54.881  212.3s]   96/178 +204536ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay1 → same
+[19:56:54.940  212.4s]   97/178 +204595ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Sleep1 → same
+[19:56:54.995  212.4s]   98/178 +204650ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay2 → same
+[19:56:55.056  212.5s]   99/178 +204711ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay1 → same
+[19:56:55.117  212.6s]   100/178 +204772ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Sleep1 → same
+[19:56:55.178  212.6s]   101/178 +204833ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay2 → same
+[19:56:55.238  212.7s]   102/178 +204893ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay1 → same
+[19:56:55.299  212.7s]   103/178 +204954ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sleep1 → same
+[19:56:55.357  212.8s]   104/178 +205012ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit3 → same
+[19:56:55.419  212.9s]   105/178 +205074ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit2 → same
+[19:56:55.483  212.9s]   106/178 +205138ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit1 → same
+[19:56:55.545  213.0s]   107/178 +205200ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay2 → same
+[19:56:55.605  213.1s]   108/178 +205260ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay1 → same
+[19:56:55.664  213.1s]   109/178 +205319ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Dog:WolfR:Howl → same
+[19:56:55.720  213.2s]   110/178 +205375ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sleep1 → same
+[19:56:55.783  213.2s]   111/178 +205438ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit3 → same
+[19:56:55.847  213.3s]   112/178 +205502ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit2 → same
+[19:56:55.912  213.4s]   113/178 +205567ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit1 → same
+[19:56:55.976  213.4s]   114/178 +205631ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Roll Over → same
+[19:56:56.039  213.5s]   115/178 +205694ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet3,0 → same
+[19:56:56.095  213.5s]   116/178 +205750ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet2,0 → same
+[19:56:56.158  213.6s]   117/178 +205813ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet1,0 → same
+[19:56:56.220  213.7s]   118/178 +205875ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay2 → same
+[19:56:56.286  213.7s]   119/178 +205941ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay1 → same
+[19:56:56.350  213.8s]   120/178 +206005ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Horse:Sniff → same
+[19:56:56.409  213.9s]   121/178 +206064ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Butt Wiggle,0 → same
+[19:56:56.464  213.9s]   122/178 +206119ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Belly Rub,0 → same
+[19:56:56.526  214.0s]   123/178 +206181ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet3 → same
+[19:56:56.586  214.0s]   124/178 +206241ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet2 → same
+[19:56:56.647  214.1s]   125/178 +206302ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet1 → same
+[19:56:56.707  214.2s]   126/178 +206362ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Belly Rub → same
+[19:56:58.709  216.2s]   127/178 +208364ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR version Dog 1.40.21015.lsl → same
+[19:57:02.494  219.9s]   128/178 +212149ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 3.luau → same
+[19:57:06.290  223.7s]   129/178 +215945ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 2.luau → same
+[19:57:10.285  227.7s]   130/178 +219940ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 1.luau → same
+[19:57:13.170  230.6s]   131/178 +222825ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR script launcher 2.10.13.lsl → same
+[19:57:15.328  232.8s]   132/178 +224983ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR registration 2.10.1.lsl → same
+[19:57:18.146  235.6s]   133/178 +227801ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR oc_dialog 2.10.1.lsl → same
+[19:57:27.611  245.1s]   134/178 +237266ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.25.luau → same
+[19:57:37.146  254.6s]   135/178 +246801ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.17.luau → same
+[19:57:41.024  258.5s]   136/178 +250679ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR nav 2.10.5.lsl → same
+[19:57:46.028  263.5s]   137/178 +255683ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion ground 2.10.5.lsl → same
+[19:57:48.686  266.1s]   138/178 +258341ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion flying 2.10.5.lsl → same
+[19:57:52.335  269.8s]   139/178 +261990ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR motion attached 2.10.5.lsl → same
+[19:58:04.671  282.1s]   140/178 +274326ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.25.luau → same
+[19:58:10.237  287.7s]   141/178 +279892ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR menu 2.10.22 (original).luau → same
+[19:58:13.536  291.0s]   142/178 +283191ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR inv exchange 2.10.1.lsl → same
+[19:58:17.042  294.5s]   143/178 +286697ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR interact 2.10.22.luau → same
+[19:58:24.212  301.7s]   144/178 +293867ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.25.luau → same
+[19:58:30.735  308.2s]   145/178 +300390ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR hovertext 2.10.13.luau → same
+[19:58:33.752  311.2s]   146/178 +303407ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR debugging 2.10.5.lsl → same
+[19:58:37.258  314.7s]   147/178 +306913ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR core 2.10.14.lsl → same
+[19:58:40.432  317.9s]   148/178 +310087ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR chat 2.10.1.lsl → same
+[19:58:42.603  320.0s]   149/178 +312258ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR autopilot 2.10.1.lsl → same
+[19:58:44.901  322.3s]   150/178 +314556ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR area editor 2.10.1.lsl → same
+[19:58:47.720  325.2s]   151/178 +317375ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR animesh slave 2.10.22.luau → same
+[19:58:47.751  325.2s]   152/178 +317406ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfSpirit:Shake Out,1,IN → same
+[19:58:47.839  325.3s]   153/178 +317494ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Sniff,1,NR → same
+[19:58:47.929  325.4s]   154/178 +317584ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Shake Out,1,IN → same
+[19:58:48.019  325.5s]   155/178 +317674ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl3,0.2,NR → same
+[19:58:48.093  325.5s]   156/178 +317748ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl2,0.2,NR → same
+[19:58:48.166  325.6s]   157/178 +317821ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Howl1,0.2,NR → same
+[19:58:48.239  325.7s]   158/178 +317894ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl,0,IN → same
+[19:58:48.323  325.8s]   159/178 +317978ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Growl Bark,0,IN → same
+[19:58:48.390  325.8s]   160/178 +318045ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:WolfR:Butt Wiggle,0,IN → same
+[19:58:48.474  325.9s]   161/178 +318129ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Quad:Reward,1,NR → same
+[19:58:48.545  326.0s]   162/178 +318200ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Yawn,1,L → same
+[19:58:48.621  326.1s]   163/178 +318276ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Right,1,M → same
+[19:58:48.697  326.1s]   164/178 +318352ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Tilt Left,1,M → same
+[19:58:48.783  326.2s]   165/178 +318438ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Snore,1,Z → same
+[19:58:48.843  326.3s]   166/178 +318498ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake,1,A → same
+[19:58:48.902  326.3s]   167/178 +318557ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Shake Out,1,IN → same
+[19:58:48.961  326.4s]   168/178 +318616ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Pant,1,IN → same
+[19:58:49.018  326.5s]   169/178 +318673ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,M → same
+[19:58:49.074  326.5s]   170/178 +318729ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,L → same
+[19:58:49.129  326.6s]   171/178 +318784ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Right,1,ABC → same
+[19:58:49.187  326.6s]   172/178 +318842ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,M → same
+[19:58:49.246  326.7s]   173/178 +318901ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,L → same
+[19:58:49.305  326.8s]   174/178 +318960ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Look Left,1,ABC → same
+[19:58:49.362  326.8s]   175/178 +319017ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Paw,1,L → same
+[19:58:49.420  326.9s]   176/178 +319075ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,L → same
+[19:58:49.477  326.9s]   177/178 +319132ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Lick Lips,1,ABC → same
+[19:58:49.535  327.0s]   178/178 +319190ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / ACTION:Canine:Cutie,1,ABC → same
+[19:58:49.535  327.0s]   → 526 fetch(es), diff visible after 319190ms
+[19:58:49.535  327.0s]   → 526 fetch(es), diff visible after 319190ms
+[19:58:49.535  327.0s]   → 397 fetch(es), diff visible after 250272ms
+[19:58:49.535  327.0s]   → 397 fetch(es), diff visible after 250231ms
+[19:58:49.536  327.0s]   → 397 fetch(es), diff visible after 250232ms
+[19:58:49.536  327.0s]   → 397 fetch(es), diff visible after 250232ms
+[19:58:49.536  327.0s]   → 397 fetch(es), diff visible after 250232ms
+[19:58:49.536  327.0s]   → 397 fetch(es), diff visible after 250231ms
+[19:58:49.536  327.0s]   → 397 fetch(es), diff visible after 250231ms
+[19:58:49.536  327.0s]   → 313 fetch(es), diff visible after 235311ms
+[19:59:22.353  359.8s] ← object.update: 178 item(s) queued for fetch
+[19:59:22.372  359.8s]   1/178 +19ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Buck,1 → same
+[19:59:22.403  359.8s]   2/178 +50ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WTStag:Bounce,1 → same
+[19:59:22.416  359.9s]   3/178 +63ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:WolfR:Sniff,2 → same
+[19:59:22.427  359.9s]   4/178 +74ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Quad:Default,8 → same
+[19:59:22.439  359.9s]   5/178 +86ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Buck,1 → same
+[19:59:22.450  359.9s]   6/178 +97ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:FSpirit:Bounce,1 → same
+[19:59:22.467  359.9s]   7/178 +114ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:DogS:Sniff,2 → same
+[19:59:22.481  359.9s]   8/178 +128ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Buck,1 → same
+[19:59:22.492  359.9s]   9/178 +139ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Deer:Bounce,1 → same
+[19:59:22.503  359.9s]   10/178 +150ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / WALK:Canine:Sniff,2 → same
+[19:59:25.843  363.3s]   11/178 +3490ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Dog Texture Receiver 2.10.1 (Tapple).lsl → same
+[19:59:32.415  369.9s]   12/178 +10062ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / Teeglepet Config 2026-05-22 (WolfSpirit).lsl → same
+[19:59:32.427  369.9s]   13/178 +10074ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:WolfR:Sniff,1 → same
+[19:59:32.440  369.9s]   14/178 +10086ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Quad:Default,3 → same
+[19:59:32.457  369.9s]   15/178 +10104ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:DogS:Sniff,1 → same
+[19:59:32.473  369.9s]   16/178 +10120ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / STAND:Canine:Sniff,1 → same
+[19:59:32.666  370.1s]   17/178 +10313ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / IMA:Quad,Canine,WolfR,WolfSpirit → error
+[19:59:32.684  370.1s]   18/178 +10331ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sleep1 → same
+[19:59:32.701  370.1s]   19/178 +10348ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit3 → same
+[19:59:32.716  370.2s]   20/178 +10363ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit2 → same
+[19:59:32.716  370.2s]   21/178 +10363ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Sit1 → same
+[19:59:32.733  370.2s]   22/178 +10380ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Roll Over → same
+[19:59:32.747  370.2s]   23/178 +10394ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet3,0 → same
+[19:59:32.761  370.2s]   24/178 +10408ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet2,0 → same
+[19:59:32.773  370.2s]   25/178 +10420ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Pet1,0 → same
+[19:59:32.785  370.2s]   26/178 +10432ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay4 → same
+[19:59:32.786  370.2s]   27/178 +10433ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay3 → same
+[19:59:32.801  370.2s]   28/178 +10448ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay2 → same
+[19:59:32.814  370.3s]   29/178 +10461ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Lay1 → same
+[19:59:32.828  370.3s]   30/178 +10475ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfSpirit:Belly Rub,0 → same
+[19:59:32.842  370.3s]   31/178 +10489ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Sleep1 → same
+[19:59:32.856  370.3s]   32/178 +10503ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay2 → same
+[19:59:32.856  370.3s]   33/178 +10503ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Lay1 → same
+[19:59:32.870  370.3s]   34/178 +10517ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:WolfR:Howl → same
+[19:59:32.884  370.3s]   35/178 +10531ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Sleep1 → same
+[19:59:32.903  370.3s]   36/178 +10550ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay2 → same
+[19:59:32.919  370.4s]   37/178 +10566ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Lay1 → same
+[19:59:32.938  370.4s]   38/178 +10585ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Wolf:Howl → same
+[19:59:32.956  370.4s]   39/178 +10603ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sleep1 → same
+[19:59:32.971  370.4s]   40/178 +10618ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit3 → same
+[19:59:32.986  370.4s]   41/178 +10633ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit2 → same
+[19:59:33.010  370.5s]   42/178 +10657ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Sit1 → same
+[19:59:33.029  370.5s]   43/178 +10676ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Roll Over → same
+[19:59:33.047  370.5s]   44/178 +10694ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet3,0 → same
+[19:59:33.065  370.5s]   45/178 +10712ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet2,0 → same
+[19:59:33.108  370.6s]   46/178 +10755ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Pet1,0 → same
+[19:59:33.127  370.6s]   47/178 +10774ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay4 → same
+[19:59:33.149  370.6s]   48/178 +10796ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay3 → same
+[19:59:33.174  370.6s]   49/178 +10821ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay2 → same
+[19:59:33.194  370.6s]   50/178 +10841ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Lay1 → same
+[19:59:33.214  370.7s]   51/178 +10861ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl3,0 → same
+[19:59:33.230  370.7s]   52/178 +10877ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl2,0 → same
+[19:59:33.244  370.7s]   53/178 +10891ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Howl1,0 → same
+[19:59:33.258  370.7s]   54/178 +10905ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl,0 → same
+[19:59:33.276  370.7s]   55/178 +10923ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Growl Bark,0 → same
+[19:59:33.293  370.7s]   56/178 +10940ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Sleep1 → same
+[19:59:33.309  370.8s]   57/178 +10956ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay2 → same
+[19:59:33.324  370.8s]   58/178 +10971ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogXS:Lay1 → same
+[19:59:33.337  370.8s]   59/178 +10984ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Sleep1 → same
+[19:59:33.355  370.8s]   60/178 +11002ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay2 → same
+[19:59:33.370  370.8s]   61/178 +11017ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogS:Lay1 → same
+[19:59:33.386  370.8s]   62/178 +11032ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Sleep1 → same
+[19:59:33.400  370.8s]   63/178 +11047ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay2 → same
+[19:59:33.411  370.9s]   64/178 +11058ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogM:Lay1 → same
+[19:59:33.424  370.9s]   65/178 +11071ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Sleep1 → same
+[19:59:33.440  370.9s]   66/178 +11087ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay2 → same
+[19:59:33.454  370.9s]   67/178 +11101ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:DogL:Lay1 → same
+[19:59:33.469  370.9s]   68/178 +11116ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dog:Howl → same
+[19:59:33.483  370.9s]   69/178 +11130ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance3,0 → same
+[19:59:33.496  370.9s]   70/178 +11143ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance2,0 → same
+[19:59:33.508  371.0s]   71/178 +11155ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Dance1,0 → same
+[19:59:33.526  371.0s]   72/178 +11173ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Butt Wiggle,0 → same
+[19:59:33.544  371.0s]   73/178 +11191ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:WolfR:Belly Rub,0 → same
+[19:59:33.560  371.0s]   74/178 +11207ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Sleep1 → same
+[19:59:33.577  371.0s]   75/178 +11224ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay2 → same
+[19:59:33.591  371.0s]   76/178 +11238ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Lay1 → same
+[19:59:33.610  371.1s]   77/178 +11257ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Wolf:WolfR:Howl → same
+[19:59:33.630  371.1s]   78/178 +11277ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Posestand:Quad:Strike-a-pose → same
+[19:59:33.645  371.1s]   79/178 +11292ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Eat → same
+[19:59:33.659  371.1s]   80/178 +11306ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfSpirit:Drink → same
+[19:59:33.677  371.1s]   81/178 +11324ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Eat → same
+[19:59:33.692  371.1s]   82/178 +11339ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:WolfR:Drink → same
+[19:59:33.705  371.2s]   83/178 +11352ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Eat → same
+[19:59:33.718  371.2s]   84/178 +11365ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:LowBowl:Canine:Drink → same
+[19:59:33.737  371.2s]   85/178 +11384ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl,0.3 → same
+[19:59:33.753  371.2s]   86/178 +11400ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:K9Agg:Growl Bark,0.1 → same
+[19:59:33.772  371.2s]   87/178 +11419ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Eat → same
+[19:59:33.787  371.2s]   88/178 +11434ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:DogS:Drink → same
+[19:59:33.800  371.2s]   89/178 +11447ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Eat → same
+[19:59:33.812  371.3s]   90/178 +11459ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:ElevatedBowl:Canine:Drink → same
+[19:59:33.833  371.3s]   91/178 +11480ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Sleep1 → same
+[19:59:33.851  371.3s]   92/178 +11498ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay2 → same
+[19:59:33.870  371.3s]   93/178 +11517ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogXS:WolfR:Lay1 → same
+[19:59:33.884  371.3s]   94/178 +11531ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Sleep1 → same
+[19:59:33.896  371.3s]   95/178 +11543ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay2 → same
+[19:59:33.911  371.4s]   96/178 +11558ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogS:WolfR:Lay1 → same
+[19:59:33.925  371.4s]   97/178 +11572ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Sleep1 → same
+[19:59:33.940  371.4s]   98/178 +11587ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay2 → same
+[19:59:33.953  371.4s]   99/178 +11600ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogM:WolfR:Lay1 → same
+[19:59:33.965  371.4s]   100/178 +11612ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Sleep1 → same
+[19:59:33.978  371.4s]   101/178 +11625ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay2 → same
+[19:59:33.995  371.4s]   102/178 +11642ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogL:WolfR:Lay1 → same
+[19:59:34.008  371.5s]   103/178 +11655ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sleep1 → same
+[19:59:34.023  371.5s]   104/178 +11670ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit3 → same
+[19:59:34.037  371.5s]   105/178 +11684ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit2 → same
+[19:59:34.049  371.5s]   106/178 +11696ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Sit1 → same
+[19:59:34.063  371.5s]   107/178 +11710ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay2 → same
+[19:59:34.083  371.5s]   108/178 +11730ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:DogBedL:WolfR:Lay1 → same
+[19:59:34.099  371.5s]   109/178 +11746ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Dog:WolfR:Howl → same
+[19:59:34.116  371.6s]   110/178 +11763ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sleep1 → same
+[19:59:34.132  371.6s]   111/178 +11779ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit3 → same
+[19:59:34.147  371.6s]   112/178 +11794ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit2 → same
+[19:59:34.162  371.6s]   113/178 +11809ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Sit1 → same
+[19:59:34.185  371.6s]   114/178 +11832ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Roll Over → same
+[19:59:34.202  371.6s]   115/178 +11849ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet3,0 → same
+[19:59:34.219  371.7s]   116/178 +11866ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet2,0 → same
+[19:59:34.235  371.7s]   117/178 +11882ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Pet1,0 → same
+[19:59:34.250  371.7s]   118/178 +11897ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay2 → same
+[19:59:34.263  371.7s]   119/178 +11910ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Lay1 → same
+[19:59:34.279  371.7s]   120/178 +11926ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Horse:Sniff → same
+[19:59:34.298  371.7s]   121/178 +11945ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Butt Wiggle,0 → same
+[19:59:34.322  371.8s]   122/178 +11969ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Canine:Belly Rub,0 → same
+[19:59:34.341  371.8s]   123/178 +11988ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet3 → same
+[19:59:34.355  371.8s]   124/178 +12002ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet2 → same
+[19:59:34.370  371.8s]   125/178 +12017ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Pet1 → same
+[19:59:34.388  371.8s]   126/178 +12035ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / BASE:Avatar:WolfR:Belly Rub → same
+[19:59:36.602  374.0s]   127/178 +14249ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR version Dog 1.40.21015.lsl → same
+[19:59:40.473  377.9s]   128/178 +18120ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 3.luau → same
+[19:59:43.992  381.4s]   129/178 +21639ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 2.luau → same
+[19:59:47.479  384.9s]   130/178 +25126ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR slave 2.10.23 1.luau → same
+[19:59:49.806  387.3s]   131/178 +27453ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR script launcher 2.10.13.lsl → same
+[19:59:52.025  389.5s]   132/178 +29672ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR registration 2.10.1.lsl → same
+[19:59:54.486  391.9s]   133/178 +32133ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR oc_dialog 2.10.1.lsl → same
+[20:00:05.331  402.8s]   134/178 +42978ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.25.luau → same
+[20:00:15.655  413.1s]   135/178 +53302ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR notecard 2.10.17.luau → same
+[20:00:19.247  416.7s]   136/178 +56894ms "Aureus Starchaser 2.10.25" (Spirit Wolf C) / AR nav 2.10.5.lsl → same
+[20:00:22.658  420.1s] done (nothing arrived)
