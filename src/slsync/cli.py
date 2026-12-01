@@ -586,28 +586,44 @@ def get(obj: Obj, item_ref: str, file: str | None) -> None:
     ITEM_REF is an item address; FILE may be omitted or '-' for stdout, or a
     directory in which to write the file. Notecard envelopes are unwrapped
     by the viewer. Scripts require copy+modify permission on the item.
+    Name-only notecards (an inventory entry with no asset attached) have no
+    content: the viewer UI opens them empty while the WS errors — slsync
+    treats that error as empty content (NOTES.md, Viewer bug report notes, B13).
     """
 
     async def run() -> dict:
         async with _session(obj) as s:
             objs = await O.fetch_published(s, timeout=obj["timeout"])
             _, prim, item = _resolve_item_or_die(objs, item_ref)
-            r = await s.call(
-                "object.content.get",
-                {"prim_id": prim["id"], "item_id": item["item_id"]},
-                timeout=GET_TIMEOUT,
-            )
-            return {
+            try:
+                r = await s.call(
+                    "object.content.get",
+                    {"prim_id": prim["id"], "item_id": item["item_id"]},
+                    timeout=GET_TIMEOUT,
+                )
+                content, name_only = r.get("content", ""), False
+            except ViewerRPCError as e:
+                if "Asset not found" not in e.message:
+                    raise
+                # Name-only notecard (no asset attached): the viewer UI opens
+                # it as an empty document; the WS errors instead (B13).
+                content, name_only = "", True
+            p = {
                 "object": None,
                 "prim_id": prim["id"],
                 "item_id": item["item_id"],
                 "name": item.get("name"),
                 "type": item.get("type"),
                 "display_name": O.display_name(item),
-                "content": r.get("content", ""),
+                "content": content,
             }
+            if name_only:
+                p["name_only"] = True
+            return p
 
     p = _execute(obj, run)
+    if p.get("name_only"):
+        click.echo(f"note: {p['name']!r} is name-only (no asset); empty content", err=True)
     if obj["json"]:
         _emit_json(p)
         return
@@ -661,9 +677,9 @@ def put(obj: Obj, file: str, prim_ref: str, name: str | None, item_type: str | N
 
     If NAME names an existing item in the prim, its content is replaced.
     Otherwise a new item is created: '.lsl' files become LSL scripts,
-    '.luau' files Luau scripts, anything else a notecard; --type overrides
-    the inference. '-' reads the content from stdin (empty stdin creates an
-    empty item, e.g. an empty notecard). Inventory names carry no
+    '.luau' and '.lua' files Luau scripts, anything else a notecard; --type
+    overrides the inference. '-' reads the content from stdin (empty stdin
+    creates an empty item, e.g. an empty notecard). Inventory names carry no
     extension; the simulator may rename a created item if a duplicate name
     exists, and the output shows the actual result.
     """
@@ -671,7 +687,7 @@ def put(obj: Obj, file: str, prim_ref: str, name: str | None, item_type: str | N
         raise click.ClickException(f"no such file: {file}")
 
     src_ext: str | None = None
-    if file != "-" and (os.path.basename(file).lower().endswith(".lsl") or os.path.basename(file).lower().endswith(".luau")):
+    if file != "-" and os.path.basename(file).lower().endswith((".lsl", ".luau", ".lua")):
         src_ext = os.path.basename(file).rsplit(".", 1)[-1].lower()
 
     if file == "-":
@@ -686,7 +702,7 @@ def put(obj: Obj, file: str, prim_ref: str, name: str | None, item_type: str | N
         low = n.lower()
         if low.endswith(".lsl"):
             return "script", "lsl2"
-        if low.endswith(".luau"):
+        if low.endswith((".luau", ".lua")):
             return "script", "luau"
         return "notecard", None
 
@@ -695,11 +711,20 @@ def put(obj: Obj, file: str, prim_ref: str, name: str | None, item_type: str | N
     if item_type:
         item_type, default_vm = ("script", "lsl2") if item_type == "script" else ("notecard", None)
     elif src_ext is not None:
-        item_type, default_vm = "script", {"lsl": "lsl2", "luau": "luau"}[src_ext]
+        item_type, default_vm = "script", {"lsl": "lsl2", "luau": "luau", "lua": "luau"}[src_ext]
     else:
         item_type, default_vm = infer_kind(base)
-    # Inventory names carry no extension.
-    inv_name = base[:-4] if base.lower().endswith((".lsl", ".luau")) else base
+    # Inventory names carry no extension: drop the source file's
+    # extension (matched case-insensitively, the name's own case kept).
+    low_base = base.lower()
+    if low_base.endswith(".lsl"):
+        inv_name = base.removesuffix(".lsl")
+    elif low_base.endswith(".luau"):
+        inv_name = base.removesuffix(".luau")
+    elif low_base.endswith(".lua"):
+        inv_name = base.removesuffix(".lua")
+    else:
+        inv_name = base
 
     async def run() -> dict:
         async with _session(obj) as s:
