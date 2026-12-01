@@ -6,6 +6,22 @@ remove it from here.
 
 ## Open
 
+### F25. Alchemy: two slwatch live-test findings to act on (from slwatch, 2026-11-26)
+Carried over from slwatch's "What remains" (items 4–5; slwatch's HANDOFF was
+split 2026-11-26 and now points here):
+1. **Origin allowance (optional):** `acceptOrigin` is virtual
+   (llwebsocketmgr.h); a 5-line override + config in the Alchemy tree would
+   restore direct browser connections (and let slwatch's keyed proxy be
+   retired — slwatch ADR-0003). And/or: tell Linden the 26.5.1 Origin check
+   breaks browser-based local clients (it's deliberate security; ask for an
+   opt-out).
+2. **In-world save drift:** Alchemy's IN-WORLD script saves broadcast
+   `script.compiled` instead of `object.update` (official unaffected). Report
+   to Rye — the suggested report is already drafted in NOTES.md
+   "Live-testing findings" (2026-11-26) — and/or fix in the fork (make the
+   in-world save also emit object.update), and/or document `script.compiled`
+   as THE in-world-save signal in the spec mirror.
+
 ### F23. CLI surface redesign: flat unix-style commands, eliminate objects/items/scripts groups (tapple 2026-11-21)
 Following F22, tapple's spec (names normalized to the current CLI):
 - COLLAPSE `objects list` + `items list` into one command named `ls`;

@@ -1,0 +1,28 @@
+[08:03:48] CALL <-  session.handshake (id rpc_1007)
+[08:03:48] RESP ->  id rpc_1007 ok
+[08:03:48] session.ok
+[08:12:29] object.update
+[08:12:34] Object: Hello, Avatar!
+[08:12:34] object.update
+[08:29:17] Object: ?
+[08:29:17] Object: /w==
+[08:29:17] Object: ?
+[09:02:00] object.update
+[09:02:02] Object: valid-lsl-check
+[10:12:24] object.update
+[10:13:28] script.compiled
+[10:13:28] Object: ?
+[10:13:28] Object: ---
+[10:13:28] Object: /w==
+[10:19:19] script.compiled
+[10:19:19] Object: ?
+[10:19:19] Object: -----
+[10:19:19] Object: /w==
+[10:19:50] Object: ?
+[10:19:50] Object: ---
+[10:19:50] Object: /w==
+[10:19:50] script.compiled
+[11:06:14] script.compiled
+[11:06:14] Object: ?
+[11:06:14] Object: -----
+[11:06:14] Object: /w==

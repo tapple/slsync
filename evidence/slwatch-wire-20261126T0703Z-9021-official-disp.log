@@ -1,0 +1,34 @@
+[08:03:48] CALL <-  session.handshake (id rpc_1002)
+[08:03:48] RESP ->  id rpc_1002 ok
+[08:03:48] session.ok
+[08:32:28] object.update
+[08:36:22] object.update
+[08:36:22] object.update
+[08:38:36] Object: Hello, Avatar!
+[08:38:36] object.update
+[08:38:38] Object: ?
+[08:38:38] Object: /w==
+[09:01:58] object.update
+[09:02:00] object.update
+[09:02:02] object.update
+[09:02:02] object.update
+[09:02:04] object.update
+[09:10:45] Object: Hello, Avatar!
+[09:10:45] object.update
+[09:10:47] Object: lua-ext-ok
+[09:10:47] object.update
+[09:10:47] object.update
+[09:10:47] Object: Hello, Avatar!
+[09:10:47] object.update
+[09:10:47] object.update
+[09:10:49] Object: lua-ext-ok
+[09:10:49] object.update
+[09:14:19] Object: lua-ext-ok
+[09:14:19] object.update
+[09:15:15] object.update
+[09:15:15] object.update
+[09:15:16] object.update
+[10:21:01] Object: lua-ext-ok
+[10:21:01] Object: edit
+[10:21:01] object.update
+[10:21:02] object.update

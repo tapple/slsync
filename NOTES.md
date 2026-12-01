@@ -6,6 +6,42 @@ viewer anomalies go to "Viewer bug report notes"). Dates are UTC.
 
 ## Live-testing findings (official SL viewer + Alchemy, Equestrian)
 
+- (2026-11-30 ~22:40–23:10Z; tapple's HUD linksets on Alchemy :9020 and
+  official :9021 — slwatch prim-metadata session. Captures:
+  `evidence/slsync-capture-9020-primdesc-alchemy-20261201-0010.log` and
+  `…-9021-primdesc-official-…` — the file names carry LOCAL time per the
+  slsync-tail convention, i.e. 2026-12-01 00:10 local = 23:10Z.)
+  - **`link_description` is never transmitted at publication — see B14.**
+    `object.publish` answered `link_description: ""` for EVERY child prim on
+    BOTH viewers (132/132 on the 133-prim donkey HUD, 253/253 on the 254-prim
+    horse HUD), and `object.list` kept answering `""` for minutes afterwards.
+    The prims genuinely have descriptions (hand-authored configuration).
+  - **The real values arrive as a BURST of `object.update`, one frame per
+    prim**: 134 (Alchemy) / 251 (official) frames inside ~15 ms, each
+    `changes.linked_objects.modified[]` carrying only `link_id` +
+    `link_description`. One hand edit appears to trigger the whole set (only
+    one prim's text was new, and its frame came last, 8–17 s after the burst).
+    This is very likely the same mechanism behind the 2026-11-26 note "one
+    notecard save produced 6 `object.update` frames" on an 8–9 prim object:
+    the per-prim reconcile fires for every prim whose transmitted state
+    differs from what was published, not just the one touched.
+  - **`object.list` reads the same cache as `object.publish`** — `""` before
+    the burst, real values after. A client therefore cannot tell a fresh
+    publication from a stale snapshot by calling `object.list`.
+  - **Two undocumented `object.update` shapes**: one carrying only `owner_id`
+    (~200 ms after a publish), and `modified[]` entries carrying only
+    `link_id` — no `link_name`, no `link_description`, nothing to act on.
+  - **`object.list` INVENTORY drifts with nothing happening in-world**: the
+    donkey answered 6 items, then 5, then 0, then 6 across calls minutes
+    apart; the horse 10 then 0. Any client that diffs inventories across
+    calls must expect a wholesale false "removed".
+  - **Publishing a CHILD prim publishes that prim ALONE** (verified by a
+    Stop/Explore cycle on a child of the donkey linkset): `object_id` is the
+    prim's own id, `linked_objects` is ABSENT, and only that prim's own
+    inventory is present; the linkset root is untouched. The spec does not
+    say a non-root prim can be published, nor that the payload degrades to a
+    single prim.
+
 - (2026-11-30; tapple's wolf object on Alchemy :9020 — slwatch fetch-cost
   session, evidence/slwatch-timing-20261130T2020Z-9020-alchemy-{before,after}.log)
   - **Alchemy `revision` is PRECISE per item; the 2026-11-26 "noisy" label was
@@ -804,6 +840,16 @@ UUIDs including non-owned prims (2×2 matrix, ~07:45Z — ownership irrelevant).
 - In-world LSL scripts also fail to read these notecards for the same reason (tapple, pre-existing).
 - slsync workaround in place (2026-11-27): `get` and `tools/pull-inventory.py` treat that specific error as empty content for items present in the live inventory (a `name_only` note/JSON key is emitted).
 - Suggested report: for Linden/Rye — `content.get` should return empty content for name-only notecards instead of -32602, matching the viewer UI.
+
+### B14. Prim descriptions are never published — `object.publish` sends `link_description: ""` for every child prim, and the values arrive minutes later as a burst of one `object.update` per prim (Alchemy Test 26.5.1.68678 + official 26.5.1, 2026-11-30)
+- Both viewers. Objects: "Teegle Mini Donkey Gesture HUD v.1.6" (133 prims, 132 with descriptions) and "Teegle Horse HUD" (254 prims, 250). The descriptions are CONFIGURATION — typed into the Build floater by tapple and read back by the objects' scripts; there is no other per-prim field to keep configuration in. Nothing in those objects' scripts writes them.
+- `object.publish` reports `link_description: ""` for EVERY child (132/132, 253/253), and `object.list` returns the same `""` for minutes afterwards. Expected: the values the viewer itself displays in the Build floater.
+- The real values arrive later, not in a publish or a list reply, as a BURST of `object.update` notifications carrying one prim each (`changes.linked_objects.modified[]` with `link_id` + `link_description`): 134 frames on Alchemy, 251 on official, all inside ~15 ms. Editing ONE description appears to trigger the whole set — one edit produced the full burst plus one final frame carrying the edited text (`"maneAlphaL,maneAlphaR,xx"`).
+- Repro: 1. take a linkset whose child prims have non-empty descriptions; 2. connect an editor-WS client; 3. select the ROOT and press Explore in IDE; 4. read `object.publish`, then call `object.list`. Capture with `slsync --trace tail` to see the burst.
+- Impact: any client that caches the published state (the VS Code extension's virtual filesystem, slwatch) baselines on wrong data and then cannot distinguish "the viewer is catching up" from "the user edited 130 prims". One hand edit costs N notification frames, N = linkset size. This is the first editor-WS bug that breaks tapple's workflow rather than merely annoying it.
+- Suggested report: for Linden/Rye — populate `link_description` in `object.publish` and `object.list` from the same source the Build floater shows, and make the per-prim description reconcile emit only the prims that actually changed since publication instead of the entire linkset.
+- slwatch workaround (2026-12-01): a full-tree arrival IS the prim-metadata baseline and is never diffed against the previous one — `../slwatch/docs/adr/0004-prim-metadata-snapshot-baseline.md`. Burst detection was rejected: a burst appears to be triggered by the very edit it would have to swallow.
+- Evidence: `evidence/slsync-capture-9020-primdesc-alchemy-20261201-0010.log`, `evidence/slsync-capture-9021-primdesc-official-20261201-0010.log` — each holds the all-empty publish, the burst, and the single frame carrying the hand edit.
 
 ## Decisions (tapple)
 

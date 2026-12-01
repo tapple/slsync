@@ -167,6 +167,14 @@ class Prim(BaseModel):
     links appear as child prims (the owner's avatar while sitting on the
     object; with a worn complex attachment the attachment's items hang
     under the avatar link, which carries full perms).
+
+    CAUTION (B14, 2026-11-30, both viewers): link_description is present
+    but ALWAYS EMPTY at publication — object.publish answered "" for every
+    child of a 133-prim and a 254-prim linkset, and object.list keeps doing
+    so for minutes; the real values arrive later as a burst of one
+    object.update per prim. So "" here means "not transmitted yet", NOT
+    "this prim has no description": never baseline prim descriptions off a
+    publish. See slsync NOTES.md B14.
     """
 
     model_config = ConfigDict(extra="allow")

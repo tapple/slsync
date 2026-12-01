@@ -100,4 +100,18 @@ long as `--help` is good and `--json` exists.
       viewer, security note (local-only, challenge file)
 - [ ] `slsync --help` text for every command; consistent error messages
 - [x] `SLSYNC_URL` env var (was `RIDERCLI_URL`; case-sensitive sed missed the
-      uppercase form — fixed 2026-11-18); documented in README
+      uppercase form — fixed 2026-11-27); documented in README
+
+### Phase 7 — Bulk transfer (`pull`)
+
+- [ ] Promote `tools/pull-inventory.py` (one-session bulk `get`; exact item
+      names, `--type`/`--glob` filters, per-item progress, failed list, exit
+      1 on any failure) to a `slsync pull` subcommand.
+      **Invalidates README.md** (quickstart table gains a `pull` line) and
+      probably AGENTS.md quick orientation — update in the same change when
+      it lands.
+  - Addressing note for the worktree engine refactor: pick the path separator
+    deliberately — `/` and `:` are both valid SL asset name chars (the
+    current first-`:` split is only safe by luck of item-name shape); `|`
+    (and newline) are the only ASCII chars that cannot appear in SL asset
+    names, so `|` is the leading candidate (tapple).
